@@ -1,0 +1,569 @@
+{
+ "trips": [
+  {
+   "name": "Thanksgiving",
+   "subtitle": "Los Angeles",
+   "start": "2026-11-21",
+   "end": "2026-11-29",
+   "tz": "America/Los_Angeles",
+   "lat": 34.05,
+   "lng": -118.25,
+   "flights": [
+    {
+     "id": "as530",
+     "no": "AS530",
+     "from": "SEA",
+     "to": "BUR",
+     "depDate": "2026-11-21",
+     "dep": "17:29",
+     "arrDate": "2026-11-21",
+     "arr": "20:01",
+     "status": "Scheduled",
+     "checkedAt": "2026-11-21T14:40:00Z"
+    },
+    {
+     "id": "as1305",
+     "no": "AS1305",
+     "from": "LAX",
+     "to": "SEA",
+     "depDate": "2026-11-29",
+     "dep": "16:57",
+     "arrDate": "2026-11-29",
+     "arr": "19:51",
+     "lead": 150,
+     "note": "The Sunday after Thanksgiving is one of the busiest travel days of the year, so this adds 30 minutes.",
+     "status": "Scheduled",
+     "checkedAt": "2026-11-21T14:40:00Z"
+    }
+   ],
+   "ideas": [],
+   "note": "Flight times come from Alaska’s schedule; confirm in the Alaska app.",
+   "_events": [
+    {
+     "date": "2026-11-22",
+     "t": "08:00",
+     "title": "Disneyland",
+     "place": "Disneyland Park, Anaheim",
+     "lat": 33.8121,
+     "lng": -117.919,
+     "note": ""
+    },
+    {
+     "date": "2026-11-25",
+     "t": "10:00",
+     "end": "11:30",
+     "title": "Spice zoom class",
+     "place": "Zoom",
+     "note": ""
+    },
+    {
+     "date": "2026-11-26",
+     "t": "17:00",
+     "title": "Dinner with Kaleb's fam",
+     "place": "",
+     "note": ""
+    }
+   ],
+   "editKey": "",
+   "viewKey": ""
+  },
+  {
+   "name": "Tokyo · Jakarta",
+   "subtitle": "Family of four",
+   "start": "2026-12-21",
+   "end": "2027-01-06",
+   "tz": "Asia/Tokyo",
+   "lat": 35.665,
+   "lng": 139.77,
+   "flights": [
+    {
+     "id": "nh117",
+     "no": "NH117",
+     "from": "SEA",
+     "to": "HND",
+     "depDate": "2026-12-21",
+     "dep": "15:40",
+     "arrDate": "2026-12-22",
+     "arr": "19:15",
+     "intl": true,
+     "note": "About an hour for immigration and bags after landing.",
+     "status": "Scheduled",
+     "checkedAt": "2026-11-21T14:40:00Z"
+    },
+    {
+     "id": "nh871",
+     "no": "NH871",
+     "from": "HND",
+     "to": "CGK",
+     "depDate": "2026-12-24",
+     "dep": "00:20",
+     "arrDate": "2026-12-24",
+     "arr": "06:00",
+     "term": "T2",
+     "intl": true,
+     "status": "Scheduled",
+     "checkedAt": "2026-11-21T14:40:00Z"
+    },
+    {
+     "id": "nh856",
+     "no": "NH856",
+     "from": "CGK",
+     "to": "HND",
+     "depDate": "2027-01-05",
+     "dep": "21:45",
+     "arrDate": "2027-01-06",
+     "arr": "06:50",
+     "term": "T3",
+     "intl": true,
+     "status": "Scheduled",
+     "checkedAt": "2026-11-21T14:40:00Z"
+    },
+    {
+     "id": "nh118",
+     "no": "NH118",
+     "from": "HND",
+     "to": "SEA",
+     "depDate": "2027-01-06",
+     "dep": "21:15",
+     "arrDate": "2027-01-06",
+     "arr": "13:20",
+     "term": "T3",
+     "intl": true,
+     "status": "Scheduled",
+     "checkedAt": "2026-11-21T14:40:00Z"
+    }
+   ],
+   "ideas": [
+    {
+     "id": "h_vf",
+     "title": "Hotel Villa Fontaine Grand Haneda",
+     "kind": "stay",
+     "place": "Hotel Villa Fontaine Grand Haneda Airport",
+     "note": "Connected to Terminal 3. Roomy family rooms and an onsen. Easiest first night.",
+     "lat": 35.5437,
+     "lng": 139.76589
+    },
+    {
+     "id": "h_rp",
+     "title": "The Royal Park Hotel Tokyo Haneda",
+     "kind": "stay",
+     "place": "The Royal Park Hotel Tokyo Haneda",
+     "note": "Inside Terminal 3. Smaller rooms, very convenient.",
+     "lat": 35.54659,
+     "lng": 139.76807
+    },
+    {
+     "id": "h_ex",
+     "title": "Haneda Excel Hotel Tokyu",
+     "kind": "stay",
+     "place": "Haneda Excel Hotel Tokyu",
+     "note": "Attached to Terminal 2, where the Jakarta flight leaves.",
+     "lat": 35.55336,
+     "lng": 139.78675
+    },
+    {
+     "id": "h_muji",
+     "title": "MUJI Hotel Ginza",
+     "kind": "stay",
+     "place": "MUJI Hotel Ginza",
+     "note": "Above the MUJI flagship. The design pick, but bags go into the city and back.",
+     "lat": 35.6734,
+     "lng": 139.76555
+    },
+    {
+     "id": "r_hnd",
+     "title": "Haneda terminal restaurants",
+     "kind": "eat",
+     "place": "Haneda Airport Terminal 3 restaurants",
+     "note": "Ramen, sushi, curry and bakeries on the terminal food floors.",
+     "lat": 35.5455,
+     "lng": 139.7685,
+     "open": "06:00",
+     "close": "23:00"
+    },
+    {
+     "id": "r_mujidiner",
+     "title": "MUJI Diner Ginza",
+     "kind": "eat",
+     "place": "MUJI Diner Ginza",
+     "note": "Simple Japanese set meals inside the MUJI flagship.",
+     "lat": 35.67305,
+     "lng": 139.7652,
+     "open": "11:00",
+     "close": "22:00"
+    },
+    {
+     "id": "r_tenryu",
+     "title": "Ginza Tenryu",
+     "kind": "eat",
+     "place": "Ginza Tenryu",
+     "note": "Jumbo pan-fried gyoza. Lively and kid-friendly; short queue.",
+     "lat": 35.67422,
+     "lng": 139.76692,
+     "open": "11:00",
+     "close": "21:30"
+    },
+    {
+     "id": "r_bairin",
+     "title": "Tonkatsu Ginza Bairin",
+     "kind": "eat",
+     "place": "Tonkatsu Ginza Bairin Honten",
+     "note": "Classic crispy tonkatsu and shrimp katsu. A family crowd-pleaser.",
+     "lat": 35.66959,
+     "lng": 139.76275,
+     "open": "11:30",
+     "close": "20:00"
+    },
+    {
+     "id": "r_abe",
+     "title": "Tempura Abe Honten",
+     "kind": "eat",
+     "place": "Tempura Abe Honten Ginza",
+     "note": "Light, crisp tempura sets. Lunch until 2 PM, dinner from 5 PM. Call ahead for four.",
+     "lat": 35.6721,
+     "lng": 139.76454,
+     "open": "11:30",
+     "close": "21:00"
+    },
+    {
+     "id": "r_tenkuni",
+     "title": "Ginza Tenkuni",
+     "kind": "eat",
+     "place": "Ginza Tenkuni",
+     "note": "Old-school Edo-style tempura and tendon. Good-value lunch sets. Closed Sundays.",
+     "lat": 35.66767,
+     "lng": 139.7628,
+     "open": "11:30",
+     "close": "22:00"
+    },
+    {
+     "id": "r_depa",
+     "title": "Mitsukoshi food hall picnic",
+     "kind": "eat",
+     "place": "Mitsukoshi Ginza",
+     "note": "Pick bento, sushi and sweets downstairs; eat on the rooftop terrace.",
+     "lat": 35.67129,
+     "lng": 139.76574,
+     "open": "10:00",
+     "close": "20:00"
+    },
+    {
+     "id": "r_yamacho",
+     "title": "Tsukiji Yamacho",
+     "kind": "eat",
+     "place": "Tsukiji Yamacho",
+     "note": "Hot tamagoyaki on a stick. Graze the stalls around it too.",
+     "lat": 35.66513,
+     "lng": 139.77007,
+     "open": "07:00",
+     "close": "14:00"
+    },
+    {
+     "id": "r_zanmai",
+     "title": "Sushizanmai Tsukiji",
+     "kind": "eat",
+     "place": "Sushizanmai Main Store Tsukiji",
+     "note": "Reliable, reasonably priced sushi, open 24 hours.",
+     "lat": 35.6659,
+     "lng": 139.77065,
+     "open": "00:00",
+     "close": "23:59"
+    },
+    {
+     "id": "r_ramen",
+     "title": "Ramen at teamLab Planets",
+     "kind": "eat",
+     "place": "teamLab Planets TOKYO",
+     "note": "The ramen shop on site, right after your visit.",
+     "lat": 35.64935,
+     "lng": 139.79005,
+     "open": "10:00",
+     "close": "21:00"
+    },
+    {
+     "id": "r_banrai",
+     "title": "Senkyaku Banrai food hall",
+     "kind": "eat",
+     "place": "Toyosu Senkyaku Banrai",
+     "note": "Old-Edo-style market street: sushi, ramen, monjayaki, sweets.",
+     "lat": 35.64573,
+     "lng": 139.78364,
+     "open": "09:00",
+     "close": "22:00"
+    },
+    {
+     "id": "o_tsukiji",
+     "title": "Tsukiji Outer Market",
+     "kind": "do",
+     "place": "Tsukiji Outer Market",
+     "note": "Narrow lanes of seafood, knives and snack stalls. Go early.",
+     "lat": 35.66477,
+     "lng": 139.77025,
+     "open": "07:00",
+     "close": "14:00"
+    },
+    {
+     "id": "o_muji",
+     "title": "MUJI Ginza flagship",
+     "kind": "do",
+     "place": "MUJI Ginza",
+     "note": "The world's largest MUJI, plus the Atelier MUJI gallery. Bring passports for tax-free.",
+     "lat": 35.67321,
+     "lng": 139.76537,
+     "open": "11:00",
+     "close": "21:00"
+    },
+    {
+     "id": "o_itoya",
+     "title": "Ginza Itoya",
+     "kind": "do",
+     "place": "Ginza Itoya",
+     "note": "Twelve floors of stationery and art supplies, plus the K.Itoya annex.",
+     "lat": 35.67313,
+     "lng": 139.76721,
+     "open": "10:00",
+     "close": "20:00"
+    },
+    {
+     "id": "o_g6",
+     "title": "Ginza Six and Tsutaya Books",
+     "kind": "do",
+     "place": "GINZA TSUTAYA BOOKS",
+     "note": "Gallery-like art bookstore with exhibitions, and a rooftop garden.",
+     "lat": 35.66942,
+     "lng": 139.76427,
+     "open": "10:30",
+     "close": "21:00"
+    },
+    {
+     "id": "o_depa",
+     "title": "Mitsukoshi depachika",
+     "kind": "do",
+     "place": "Mitsukoshi Ginza",
+     "note": "Basement food hall where wagashi and fruit are displayed like jewelry.",
+     "lat": 35.6711,
+     "lng": 139.766,
+     "open": "10:00",
+     "close": "20:00"
+    },
+    {
+     "id": "o_kappa",
+     "title": "Kappabashi Kitchen Town",
+     "kind": "do",
+     "place": "Kappabashi Kitchen Supply Town",
+     "note": "A street of knives, ceramics and plastic food samples. Closed weekends.",
+     "lat": 35.71058,
+     "lng": 139.78796,
+     "open": "10:00",
+     "close": "17:00"
+    },
+    {
+     "id": "o_asakusa",
+     "title": "Senso-ji and Nakamise",
+     "kind": "do",
+     "place": "Senso-ji",
+     "note": "Tokyo's oldest temple and its snack-lined approach. Stalls open about 10.",
+     "lat": 35.7126,
+     "lng": 139.7966,
+     "open": "06:00",
+     "close": "17:00"
+    },
+    {
+     "id": "o_hama",
+     "title": "Hamarikyu Gardens",
+     "kind": "do",
+     "place": "Hamarikyu Gardens",
+     "note": "Quiet Edo-era garden by the bay with a matcha teahouse on the pond.",
+     "lat": 35.65966,
+     "lng": 139.76341,
+     "open": "09:00",
+     "close": "17:00"
+    },
+    {
+     "id": "o_teamlab",
+     "title": "teamLab Planets",
+     "kind": "do",
+     "place": "teamLab Planets TOKYO",
+     "note": "Walk barefoot through water and light. Book the earliest slot; wear shorts.",
+     "lat": 35.64912,
+     "lng": 139.78977,
+     "open": "09:00",
+     "close": "21:00"
+    },
+    {
+     "id": "o_small",
+     "title": "Small Worlds Tokyo",
+     "kind": "do",
+     "place": "Small Worlds Tokyo",
+     "note": "Huge miniature cities with moving planes and day-to-night lighting.",
+     "lat": 35.63792,
+     "lng": 139.78836,
+     "open": "09:00",
+     "close": "19:00"
+    },
+    {
+     "id": "o_banrai",
+     "title": "Toyosu Senkyaku Banrai",
+     "kind": "do",
+     "place": "Toyosu Senkyaku Banrai",
+     "note": "Market-street browsing and snacks, plus an onsen and footbath.",
+     "lat": 35.646,
+     "lng": 139.7833,
+     "open": "09:00",
+     "close": "22:00"
+    },
+    {
+     "id": "o_rest",
+     "title": "Rest at the airport",
+     "kind": "do",
+     "place": "Haneda Airport Garden",
+     "note": "Airport Garden shops and the Villa Fontaine onsen; ask about a day-use room.",
+     "lat": 35.5442,
+     "lng": 139.7656,
+     "open": "00:00",
+     "close": "23:59"
+    }
+   ],
+   "note": "Times and travel are rough guides, and holiday hours can change. Book teamLab Planets ahead, and load Suica or PASMO on your phones.",
+   "_events": [
+    {
+     "date": "2026-12-22",
+     "t": "20:30",
+     "title": "Check in: Hotel Villa Fontaine Grand Haneda",
+     "place": "Hotel Villa Fontaine Grand Haneda Airport",
+     "note": "Connected to Terminal 3. Roomy family rooms and an onsen. Easiest first night.",
+     "lat": 35.5437,
+     "lng": 139.76589
+    },
+    {
+     "date": "2026-12-22",
+     "t": "21:00",
+     "title": "Easy dinner: Haneda terminal restaurants",
+     "place": "Haneda Airport Terminal 3 restaurants",
+     "note": "Ramen, sushi, curry and bakeries on the terminal food floors.",
+     "lat": 35.5455,
+     "lng": 139.7685
+    },
+    {
+     "date": "2026-12-23",
+     "t": "08:00",
+     "title": "Leave Hotel Villa Fontaine",
+     "place": "Hotel Villa Fontaine Grand Haneda Airport",
+     "note": "Ask the front desk to hold your bags until tonight.",
+     "lat": 35.5437,
+     "lng": 139.76589
+    },
+    {
+     "date": "2026-12-23",
+     "t": "08:30",
+     "title": "Tsukiji Outer Market",
+     "place": "Tsukiji Outer Market",
+     "note": "Narrow lanes of seafood, knives and snack stalls. Go early.\nGetting there: Keikyu / Asakusa line to Higashi-Ginza, then a 5-min walk (about 40 min).",
+     "lat": 35.66477,
+     "lng": 139.77025
+    },
+    {
+     "date": "2026-12-23",
+     "t": "11:00",
+     "title": "MUJI Ginza flagship",
+     "place": "MUJI Ginza",
+     "note": "The world's largest MUJI, plus the Atelier MUJI gallery. Bring passports for tax-free.\nGetting there: Walk, about 15 minutes.",
+     "lat": 35.67321,
+     "lng": 139.76537
+    },
+    {
+     "date": "2026-12-23",
+     "t": "12:30",
+     "title": "Lunch: MUJI Diner Ginza",
+     "place": "MUJI Diner Ginza",
+     "note": "Simple Japanese set meals inside the MUJI flagship.",
+     "lat": 35.67305,
+     "lng": 139.7652
+    },
+    {
+     "date": "2026-12-23",
+     "t": "14:00",
+     "title": "Ginza Itoya",
+     "place": "Ginza Itoya",
+     "note": "Twelve floors of stationery and art supplies, plus the K.Itoya annex.",
+     "lat": 35.67313,
+     "lng": 139.76721
+    },
+    {
+     "date": "2026-12-23",
+     "t": "16:30",
+     "title": "Mitsukoshi depachika",
+     "place": "Mitsukoshi Ginza",
+     "note": "Basement food hall where wagashi and fruit are displayed like jewelry.",
+     "lat": 35.6711,
+     "lng": 139.766
+    },
+    {
+     "date": "2026-12-23",
+     "t": "18:30",
+     "title": "Dinner: Tonkatsu Ginza Bairin",
+     "place": "Tonkatsu Ginza Bairin Honten",
+     "note": "Classic crispy tonkatsu and shrimp katsu. A family crowd-pleaser.",
+     "lat": 35.66959,
+     "lng": 139.76275
+    },
+    {
+     "date": "2026-12-23",
+     "t": "20:15",
+     "title": "Head back to Haneda, collect bags",
+     "place": "Haneda Airport Terminal 2",
+     "note": "If you stayed in Ginza, grab bags before the train. NH871 leaves from Terminal 2.\nGetting there: Keikyu / Asakusa line, direct to Higashi-Ginza (about 35 min).",
+     "lat": 35.5513,
+     "lng": 139.788
+    },
+    {
+     "date": "2027-01-06",
+     "t": "07:30",
+     "title": "Store bags, breakfast in the terminal",
+     "place": "Haneda Airport Terminal 3",
+     "note": "Leave big bags at airport baggage storage.",
+     "lat": 35.545,
+     "lng": 139.7685
+    },
+    {
+     "date": "2027-01-06",
+     "t": "09:00",
+     "title": "teamLab Planets",
+     "place": "teamLab Planets TOKYO",
+     "note": "Walk barefoot through water and light. Book the earliest slot; wear shorts.\nGetting there: Taxi, easiest with four people (about 30 min).",
+     "lat": 35.64912,
+     "lng": 139.78977
+    },
+    {
+     "date": "2027-01-06",
+     "t": "12:00",
+     "title": "Lunch: ramen at teamLab Planets",
+     "place": "teamLab Planets TOKYO",
+     "note": "The ramen shop on site, right after your visit.",
+     "lat": 35.64935,
+     "lng": 139.79005
+    },
+    {
+     "date": "2027-01-06",
+     "t": "13:30",
+     "title": "MUJI Ginza flagship",
+     "place": "MUJI Ginza",
+     "note": "The world's largest MUJI, plus the Atelier MUJI gallery. Bring passports for tax-free.\nGetting there: Yurakucho line to Toyosu, then a 10-min walk (about 25 min).",
+     "lat": 35.67321,
+     "lng": 139.76537
+    },
+    {
+     "date": "2027-01-06",
+     "t": "17:15",
+     "title": "Collect bags, head to Terminal 3",
+     "place": "Haneda Airport Terminal 3",
+     "note": "Pick up anything you left in baggage storage.\nGetting there: Keikyu / Asakusa line, direct to Higashi-Ginza (about 35 min).",
+     "lat": 35.545,
+     "lng": 139.7685
+    }
+   ],
+   "editKey": "",
+   "viewKey": ""
+  }
+ ]
+}
