@@ -149,6 +149,20 @@ input{height:44px;padding:0 14px;line-height:normal}
 .label,.field>span,.ex,.note,.hint,.cols,.tier,.tier em,.sz b,.sz small,.comm{font-family:var(--sans);font-weight:400}
 /* Kerning on the rate footnote and the per-square line */
 .rate .big small,.sz small{letter-spacing:normal;word-spacing:normal;font-weight:400}
+/* How you compare: your prices against the typical price for similar artists in the chosen area */
+.cmp .big{font-size:clamp(2.6rem,11vw,4rem)}
+.track{position:relative;height:10px;border-radius:999px;background:var(--in2-deep);margin:16px 0 6px}
+.track .band{position:absolute;left:25%;width:50%;top:0;bottom:0;background:var(--line-strong);border-radius:999px}
+.track .mid{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);opacity:.5}
+.track .me{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--chip-on);box-shadow:0 0 0 3px var(--s);transition:left .2s ease}
+.scale{position:relative;height:1.4em;font-family:var(--sans);font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.scale span:nth-child(1){left:25%}.scale span:nth-child(2){left:50%}.scale span:nth-child(3){left:75%}
+.vs{grid-column:1/-1;font-family:var(--sans);font-size:.78rem;color:var(--muted);margin-top:-4px}
+.vs:empty{display:none}
+@media (max-width:520px){.list{padding:6px 14px 14px}.cmp{padding:24px 22px}.cols,.row{grid-template-columns:minmax(0,1fr) 100px 66px 24px}}
+.vs b.out{font-weight:600;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.track .me{transition:none}}
 </style>
 <link rel="icon" type="image/png" href="../assets/nino-logo.png">
 <link rel="apple-touch-icon" href="../assets/nino-logo.png">
@@ -212,6 +226,15 @@ input{height:44px;padding:0 14px;line-height:normal}
           <button type="button" class="btn" id="add">Add</button>
         </div>
       </div>
+    </div>
+
+    <div class="rate cmp" id="cmp" aria-live="polite">
+      <p class="eyebrow">How you compare</p>
+      <p class="big num" id="cmpBig"></p>
+      <div class="track" aria-hidden="true"><i class="band"></i><i class="mid"></i><i class="me" id="cmpDot"></i></div>
+      <div class="scale" aria-hidden="true"><span>20% below</span><span>Typical</span><span>20% above</span></div>
+      <p class="note" id="cmpNote"></p>
+      <p class="note" id="cmpOut" hidden></p>
     </div>
 
     <div class="list" role="table" aria-label="Price list by size">
@@ -308,6 +331,21 @@ function listPrice(s){return priceFor(s)}
 function raised(s){return st.raise>0&&s[0]*s[1]>=RAISE_FROM}
 function retail(s){var o=over()[key(s)];if(o>0)return o;var p=listPrice(s);return raised(s)?nice(p*(1+st.raise/100)):p}
 function commOf(r){return nice(r*(1+st.comm/100))}
+/* Typical price for similar artists in the chosen area: the middle of the range, before any pin, raise or edit. */
+function typical(s){var A=s[0]*s[1];return nice(base()*shape(A)*A)}
+function cmpText(r,s){var d=r/typical(s)-1,out=d<-.23||d>.23,t=Math.abs(d)<.03?'':Math.round(Math.abs(d)*100)+'% '+(d>0?'above':'below')+' typical ('+money(typical(s))+')';
+  return out?'<b class="out">'+t+'</b>':t}
+function renderCompare(){
+  var list=sizes();$('cmp').hidden=!list.length;if(!list.length)return;
+  var rs=list.map(function(s){return retail(s)/typical(s)}).sort(function(a,b){return a-b}),n=rs.length,med=n%2?rs[(n-1)/2]:(rs[n/2-1]+rs[n/2])/2,d=med-1;
+  $('cmpBig').textContent=Math.abs(d)<.03?'In line':Math.round(Math.abs(d)*100)+'% '+(d>0?'above':'below');
+  $('cmpDot').style.left=Math.max(2,Math.min(98,(med-.6)/.8*100))+'%';
+  var o=function(i){return FILTERS[i].opts[st.pick[FILTERS[i].key]][0].toLowerCase()};
+  $('cmpNote').textContent='Your list against the typical price for artists like you ('+o(2)+' years selling, '+o(3)+' pieces sold, '+o(1)+') '+(st.pick.loc===4?'selling mostly online':'selling in a '+o(0))+'. Most land within 20% either way. Change the area in Step 1 to compare somewhere else. An estimate from pricing guides, not live sales data.';
+  var out=list.filter(function(s){var x=retail(s)/typical(s)-1;return x<-.23||x>.23}).sort(function(a,b){return a[0]*a[1]-b[0]*b[1]});
+  $('cmpOut').hidden=!out.length;
+  if(out.length)$('cmpOut').textContent=(out.length===1?'1 size sits':out.length+' sizes sit')+' outside that range: '+out.slice(0,3).map(label).join(', ')+(out.length>3?' and '+(out.length-3)+' more':'')+'.';
+}
 
 /* filters */
 FILTERS.forEach(function(f){
@@ -343,18 +381,21 @@ function renderRows(){
     html+='<div class="row" role="row" data-k="'+k+'"><div class="sz" role="cell"><b>'+label(s)+'</b><small>$'+perShown.toFixed(2)+' per sq '+st.unit+extra+'</small></div>'
       +'<div class="pre" role="cell"><i>$</i><input type="number" inputmode="numeric" min="0" step="5" value="'+r+'" class="'+(edited?'edited':'')+'" data-k="'+k+'" aria-label="Retail price for '+label(s)+'"></div>'
       +'<div class="comm num" role="cell" data-c="'+k+'">'+money(commOf(r))+'</div>'
-      +'<button type="button" class="rm" data-rm="'+k+'" aria-label="Remove '+label(s)+'">×</button></div>';
+      +'<button type="button" class="rm" data-rm="'+k+'" aria-label="Remove '+label(s)+'">×</button><small class="vs" data-d="'+k+'">'+cmpText(r,s)+'</small></div>';
   });
   $('rows').innerHTML=html||'<p class="hint" style="padding:16px 0">No sizes yet. Add one above, or reset sizes.</p>';
   $('commHead').textContent='Commission +'+st.comm+'%';
   $('raiseLbl').textContent='Test a raise on '+label([24,24])+' and up';
   $('resetPrices').hidden=!Object.keys(over()).length;
+  renderCompare();
 }
 $('rows').addEventListener('input',function(e){
   var el=e.target;if(!el.dataset||!el.dataset.k)return;
   var v=parseFloat(el.value);if(!(v>0))return;
   over()[el.dataset.k]=Math.round(v);el.classList.add('edited');
   var c=document.querySelector('[data-c="'+el.dataset.k+'"]');if(c)c.textContent=money(commOf(over()[el.dataset.k]));
+  var dd=document.querySelector('[data-d="'+el.dataset.k+'"]'),ss=sizes().filter(function(s){return key(s)===el.dataset.k})[0];if(dd&&ss)dd.innerHTML=cmpText(over()[el.dataset.k],ss);
+  renderCompare();
   $('resetPrices').hidden=false;save();
 });
 $('rows').addEventListener('change',function(e){
