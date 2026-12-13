@@ -5,6 +5,7 @@ Pages
   /income-map/   Income map
   /fairprice/    FairPrice
   /nudge/        The Nudge (the tree is saved in the visitor's own browser)
+  /canvas-wall/  Canvas wall planner (3D sizing tool; exports a build plan PDF; loads three.js and jsPDF from cdnjs)
   /designers/    Tools for designers
   /final-final/  Final Final (og.png is its link preview image)
   The two "dead artists" and "dead designers" cards link out to https://stilllife.nino.studio
