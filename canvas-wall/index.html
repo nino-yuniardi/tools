@@ -14,11 +14,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Layout: a workbench. 3D stage is the bench top, a control rail sits beside it (below it on a phone). Forest green marks anything you can change. */
-:root{--bg:#F3F5F2;--panel:#FFFFFF;--ink:#18221F;--mid:#5F6B66;--rule:#D9DEDA;--accent:#1F6B4F;--accent-soft:#DCEEE5;--stage:#E9EDEA;--warn:#A85B00;--warn-soft:#FFF1DC;
+/* Layout: a workbench. 3D stage is the bench top, a control rail sits beside it (below it on a phone). Warm orange marks anything you can change. */
+:root{--bg:#F3F5F2;--panel:#FFFFFF;--ink:#18221F;--mid:#5F6B66;--rule:#D9DEDA;--accent:#C8481F;--accent-soft:#FBE3D8;--stage:#E9EDEA;--warn:#A85B00;--warn-soft:#FFF1DC;
 --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121816;--panel:#1A2220;--ink:#E9EEEB;--mid:#9AA7A1;--rule:#2C3835;--accent:#6FCFA5;--accent-soft:#17352A;--stage:#222C29;--warn:#FFBE6B;--warn-soft:#3A2C14}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#121816;--panel:#1A2220;--ink:#E9EEEB;--mid:#9AA7A1;--rule:#2C3835;--accent:#6FCFA5;--accent-soft:#17352A;--stage:#222C29;--warn:#FFBE6B;--warn-soft:#3A2C14}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121816;--panel:#1A2220;--ink:#E9EEEB;--mid:#9AA7A1;--rule:#2C3835;--accent:#F28B60;--accent-soft:#3B2218;--stage:#222C29;--warn:#FFBE6B;--warn-soft:#3A2C14}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121816;--panel:#1A2220;--ink:#E9EEEB;--mid:#9AA7A1;--rule:#2C3835;--accent:#F28B60;--accent-soft:#3B2218;--stage:#222C29;--warn:#FFBE6B;--warn-soft:#3A2C14}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -238,7 +238,7 @@ function renderPanel(m){
 // ---------- 3D ----------
 let renderer,scene,camera,root,doorPivots=[],M=null,dirty=true,glOK=false;
 const cam={theta:-0.7,phi:1.12,zoom:1};
-const COL={ply:0xEFE7D6,skin:0xF4EEE0,wood:0xD8B684,floor:0xE7DCC4,shelf:0x8FCBB0,steel:0x56626A,door:0xE9E0CC};
+const COL={ply:0xEFE7D6,skin:0xF4EEE0,wood:0xD8B684,floor:0xE7DCC4,shelf:0xF0A583,steel:0x56626A,door:0xE9E0CC};
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 function initGL(){
   try{renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true})}catch(e){return}
@@ -310,7 +310,7 @@ function snapshot(){if(!glOK)return null;const bg=scene.background,v=P.view,o=P.
 function buildPDF(m,snap){
   const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'letter'}),PW=792,PH=612;
   const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-  const INK=hx('#18221F'),MID=hx('#66706B'),RULE=hx('#D2D8D3'),WHITE=[255,255,255],ACC=hx('#1F6B4F'),ACC_T=hx('#D3E8DD'),DONE=hx('#ECEAE3'),DONE_LN=hx('#A7A79C'),STEEL=hx('#6F787D'),TINT2=hx('#E3EEF0'),SOFT=hx('#F3F6F3');
+  const INK=hx('#18221F'),MID=hx('#66706B'),RULE=hx('#D2D8D3'),WHITE=[255,255,255],ACC=hx('#D4522A'),ACC_T=hx('#F6CFBD'),DONE=hx('#ECEAE3'),DONE_LN=hx('#A7A79C'),STEEL=hx('#6F787D'),TINT2=hx('#E3EEF0'),SOFT=hx('#F3F6F3');
   const FM={'⅛':'1/8','¼':'1/4','⅜':'3/8','½':'1/2','⅝':'5/8','¾':'3/4','⅞':'7/8'};
   const asc=s=>String(s).replace(/(\d)([⅛¼⅜½⅝¾⅞])/g,(_,d,c)=>d+'-'+FM[c]).replace(/[⅛¼⅜½⅝¾⅞]/g,c=>FM[c]).replace(/≈\s?/g,'about ').replace(/×/g,'x');
   const font=o=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||9)};
@@ -413,7 +413,7 @@ function buildPDF(m,snap){
   ['Saw, or store cuts','Drill / driver','Countersink bit','Clamps × 4','Framing square','Tape + pencil','Level','Sander','Wrenches','Step ladder','Roller + tray','2 helpers'].forEach((t,i)=>{const x=52+(i%6)*117,y=96-Math.floor(i/6)*24;rc(x,y-1,9,9,{st:INK,lw:.9,r:1.5});tx(x+15,y,t,{s:9.5})});
 
   // 5 lumber
-  base('Cut  1 / 2');title('Cut list: lumber','Each bar is one 96 in board. Green = cut now. Grey = cut to fit later.');rc(36,48,720,436,{f:WHITE,r:8});
+  base('Cut  1 / 2');title('Cut list: lumber','Each bar is one 96 in board. Orange = cut now. Grey = cut to fit later.');rc(36,48,720,436,{f:WHITE,r:8});
   const groups=[];m.bins.forEach(b=>{const k=b.items.map(i=>i.name+i.len).join('|');const g=groups.find(g=>g.k===k);if(g)g.n++;else groups.push({k,n:1,items:b.items})});
   const rows=groups.map(g=>[g.n,'2×4',g.items.map(i=>[i.len,(i.name==='BLOCK'?'≈ ':'')+f(i.len)+'  '+i.name,i.name==='BLOCK'?'later':'now'])]);
   rows.push([1,'2×4 spare',[[96,'spare, keep for fixes','spare']]]);rows.push([m.b26,'2×6 blocks',[...Array(Math.min(m.nC,7))].map(()=>[12,'12','now'])]);
