@@ -3,7 +3,7 @@
    Optional attributes: data-btn-bg, data-btn-fg (button colours). */
 (function () {
   var HOOK = 'https://hooks.zapier.com/hooks/catch/9977655/LmpZngFbt8HFnmP8/';
-  var CSS = '.nsu{box-sizing:border-box;max-width:560px;margin:40px 0 8px;padding:18px;border:1px solid;border-color:color-mix(in srgb,currentColor 28%,transparent);border-radius:10px;display:flex;flex-direction:column;gap:10px;font-family:inherit;color:inherit;text-align:left}' +
+  var CSS = '.nsu{box-sizing:border-box;max-width:560px;margin:40px 0 8px;' + 'padding:18px;border:1px solid;border-color:color-mix(in srgb,currentColor 28%,transparent);border-radius:10px;display:flex;flex-direction:column;gap:10px;font-family:inherit;color:inherit;text-align:left}' +
     '.nsu *{box-sizing:border-box}.nsu h2{color:inherit;text-transform:none;margin:0;font:inherit;font-weight:700;font-size:1.15em;letter-spacing:0}' +
     '.nsu p{margin:0;font-size:.92em;line-height:1.45}' +
     '.nsu .nsu-l{font-size:.82em;font-weight:600;opacity:.8}' +
