@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block &amp; Roll</title>
+<meta name="description" content="Block &amp; Roll: size build-it-yourself studio furniture on wheels. Wall storage, work tables that join, and a supply cart. Drag the sliders, see it in 3D, then export the shopping list, cut list and build plan as a PDF.">
+<meta property="og:title" content="Block &amp; Roll">
+<meta property="og:description" content="Size studio furniture on wheels, see it in 3D, and export the build plan as a PDF.">
+<meta property="og:url" content="https://tools.nino.studio/block-and-roll/">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="../assets/nino-logo.png">
+<link rel="apple-touch-icon" href="../assets/nino-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: a workbench. 3D stage is the bench top, a control rail sits beside it (below it on a phone). Forest green marks anything you can change. */
+:root{--bg:#F3F5F2;--panel:#FFFFFF;--ink:#18221F;--mid:#5F6B66;--rule:#D9DEDA;--accent:#1F6B4F;--accent-soft:#DCEEE5;--stage:#E9EDEA;--warn:#A85B00;--warn-soft:#FFF1DC;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121816;--panel:#1A2220;--ink:#E9EEEB;--mid:#9AA7A1;--rule:#2C3835;--accent:#6FCFA5;--accent-soft:#17352A;--stage:#222C29;--warn:#FFBE6B;--warn-soft:#3A2C14}}
+:root[data-kind="bench"]{--accent:#C8481F;--accent-soft:#FBE3D8}
+@media (prefers-color-scheme:dark){:root[data-kind="bench"]:not([data-theme="light"]){--accent:#F28B60;--accent-soft:#3B2218}}
+:root[data-kind="bench"][data-theme="dark"]{--accent:#F28B60;--accent-soft:#3B2218}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121816;--panel:#1A2220;--ink:#E9EEEB;--mid:#9AA7A1;--rule:#2C3835;--accent:#6FCFA5;--accent-soft:#17352A;--stage:#222C29;--warn:#FFBE6B;--warn-soft:#3A2C14}
+:root[data-kind="bench"]{--accent:#C8481F;--accent-soft:#FBE3D8}
+@media (prefers-color-scheme:dark){:root[data-kind="bench"]:not([data-theme="light"]){--accent:#F28B60;--accent-soft:#3B2218}}
+:root[data-kind="bench"][data-theme="dark"]{--accent:#F28B60;--accent-soft:#3B2218}
+:root[data-kind="cart"]{--accent:#2F5D8C;--accent-soft:#DCE8F5}
+@media (prefers-color-scheme:dark){:root[data-kind="cart"]:not([data-theme="light"]){--accent:#8DB6E6;--accent-soft:#1B2C40}}
+:root[data-kind="cart"][data-theme="dark"]{--accent:#8DB6E6;--accent-soft:#1B2C40}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+claude-header,.hdr{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--rule);flex:none;--claude-height:36px}
+.brand{font:700 22px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{color:var(--accent)}
+.btn{background:var(--accent);color:var(--panel);border:0;border-radius:6px;padding:9px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.6;cursor:progress}
+.back{font-size:13.5px;color:var(--mid);text-decoration:none;white-space:nowrap;padding:6px 2px}.back:hover{color:var(--accent)}
+@media (max-width:560px){.back span{display:none}.back{font-size:18px}}
+@media (max-width:560px){.brand{font-size:19px}.btn{padding:9px 11px}}
+</style>
+<header class="hdr">
+  <a class="back" href="../" aria-label="All tools">←<span> All tools</span></a>
+  <h1 class="brand" id="brand">Block <span>&amp;</span> Roll</h1>
+  <button class="btn" id="exportTop" type="button">Export plan PDF</button>
+</header>
+
+<style>
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
+.stage{position:relative;background:var(--stage);min-height:0;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.chip{position:absolute;transform:translate(-50%,-50%);background:var(--accent);color:var(--panel);font:600 12px/1 var(--body);padding:4px 7px;border-radius:4px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--rule);border-radius:7px;padding:2px;gap:2px}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:5px;cursor:pointer;font-weight:500;font-size:13.5px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
+.stage .seg{position:absolute;top:12px;left:12px}
+.doorctl{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--rule);border-radius:7px;padding:7px 12px;font-size:13px;max-width:340px}
+.doorctl input{flex:1;accent-color:var(--accent);min-width:0}
+.hint{position:absolute;top:16px;right:14px;font-size:12px;color:var(--mid)}
+@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:42% minmax(0,1fr)}.hint{display:none}}
+</style>
+<main>
+  <section class="stage" aria-label="3D model">
+    <canvas id="gl"></canvas>
+    <div class="seg" id="viewSeg" role="group" aria-label="View">
+      <button type="button" data-v="finished" aria-pressed="true">Finished</button>
+      <button type="button" data-v="xray" aria-pressed="false">See-through</button>
+      <button type="button" data-v="frame" aria-pressed="false">Frame</button>
+    </div>
+    <div class="hint">Drag to turn. Pinch or scroll to zoom.</div>
+    <div class="chip" id="chipL"></div><div class="chip" id="chipD"></div><div class="chip" id="chipH"></div>
+    <label class="doorctl" id="doorCtl" for="open">Open doors <input type="range" id="open" min="0" max="110" value="0"></label>
+  </section>
+
+<style>
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;min-height:0;padding:16px 16px 28px;display:flex;flex-direction:column;gap:20px}
+@media (max-width:820px){.rail{border-left:0;border-top:1px solid var(--rule)}}
+.grp{display:flex;flex-direction:column;gap:20px}.grp[hidden]{display:none}
+.pick .seg{display:flex;width:100%}.pick .seg button{flex:1;padding:9px 8px;font-size:14.5px;font-weight:600}
+.opt small{display:block;font-weight:400;font-size:12.5px;color:var(--mid)}
+.rail h2{font:700 15px/1 var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--mid);margin:0 0 10px}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{border:1px solid var(--rule);background:none;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
+.presets button:hover{border-color:var(--accent);color:var(--accent)}
+.sl{display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:2px;margin-bottom:12px}
+.sl label{font-weight:500}.sl output{font:700 24px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--accent)}
+.sl output small{font:400 12px var(--body);color:var(--mid);margin-left:3px}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:28px;margin:0}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.opt>span{font-weight:500}
+.sub{padding-left:12px;border-left:2px solid var(--accent-soft);margin-top:4px}
+.sub[hidden]{display:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--bg);border-radius:8px;padding:10px 12px}
+.tile.wide{grid-column:1/-1;background:var(--accent-soft)}
+.tile b{display:block;font:700 26px/1.05 var(--display);font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--mid)}
+.notes{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.notes li{background:var(--warn-soft);color:var(--warn);border-left:3px solid var(--warn);padding:7px 10px;border-radius:0 6px 6px 0;font-size:13.5px}
+.notes li.info{background:var(--bg);color:var(--mid);border-left-color:var(--rule)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.q{font:700 18px/1.1 var(--display);color:var(--accent);width:54px;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--mid);font-size:12.5px}
+.tcap{font-size:12.5px;color:var(--mid);font-weight:600;margin:12px 0 2px}
+.fine{font-size:12.5px;color:var(--mid);margin:0}
+.btn.big{width:100%;padding:13px;font-size:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;max-width:calc(100% - 32px);z-index:9}
+#toast[hidden]{display:none}
+</style>
+  <aside class="rail" aria-label="Controls and lists">
+    <section class="pick">
+      <h2>What are you building?</h2>
+      <div class="seg" id="kindSeg" role="group" aria-label="Furniture"><button type="button" data-v="wall">Wall storage</button><button type="button" data-v="bench">Work table</button><button type="button" data-v="cart">Supply cart</button></div>
+    </section>
+    <div class="grp" id="wallCtl">
+    <section>
+      <h2>Start from</h2>
+      <div class="presets" id="presets">
+        <button type="button" data-p="96,36,72,5,2,1,26,15">Studio wall 96 × 36 × 72</button>
+        <button type="button" data-p="60,30,60,4,1,0,20,12">Compact 60 × 30 × 60</button>
+        <button type="button" data-p="84,40,84,5,2,1,30,16">Tall 84 × 40 × 84</button>
+      </div>
+    </section>
+    <section>
+      <h2>Size</h2>
+      <div class="sl"><label for="L">Length</label><output id="oL"></output><input type="range" id="L" min="48" max="96" step="1"></div>
+      <div class="sl"><label for="D">Depth</label><output id="oD"></output><input type="range" id="D" min="24" max="48" step="1"></div>
+      <div class="sl"><label for="H">Body height</label><output id="oH"></output><input type="range" id="H" min="48" max="84" step="1"></div>
+      <div class="opt"><span>Wheel size</span><div class="seg" id="wheelSeg" role="group" aria-label="Wheel size"><button type="button" data-v="3">3 in</button><button type="button" data-v="4">4 in</button><button type="button" data-v="5">5 in</button></div></div>
+    </section>
+    <section>
+      <h2>Options</h2>
+      <div class="opt"><span>End doors</span><div class="seg" id="doorSeg" role="group" aria-label="End doors"><button type="button" data-v="0">None</button><button type="button" data-v="1">One</button><button type="button" data-v="2">Both</button></div></div>
+      <div class="opt"><span>Corner shelf</span><div class="seg" id="shelfSeg" role="group" aria-label="Corner shelf"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div></div>
+      <div class="sub" id="shelfSub">
+        <div class="sl"><label for="shelfL">Shelf length</label><output id="oSL"></output><input type="range" id="shelfL" min="12" max="40" step="1"></div>
+        <div class="sl"><label for="shelfW">Shelf width</label><output id="oSW"></output><input type="range" id="shelfW" min="8" max="20" step="1"></div>
+      </div>
+    </section>
+    </div>
+    <div class="grp" id="benchCtl" hidden>
+    <section>
+      <h2>Size of one table</h2>
+      <div class="sl"><label for="bL">Top length</label><output id="obL"></output><input type="range" id="bL" min="48" max="96" step="1"></div>
+      <div class="sl"><label for="bD">Top depth</label><output id="obD"></output><input type="range" id="bD" min="24" max="36" step="1"></div>
+      <div class="sl"><label for="bH">Work height</label><output id="obH"></output><input type="range" id="bH" min="34" max="42" step="1"></div>
+      <div class="opt"><span>Wheel size</span><div class="seg" id="bWheelSeg" role="group" aria-label="Wheel size"><button type="button" data-v="3">3 in</button><button type="button" data-v="4">4 in</button><button type="button" data-v="5">5 in</button></div></div>
+    </section>
+    <section>
+      <h2>Options</h2>
+      <div class="opt"><span>Middle shelves</span><div class="seg" id="bShelfSeg" role="group" aria-label="Middle shelves"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div></div>
+      <div class="opt"><span>Stool side<small>Leaves one long side open for knees</small></span><div class="seg" id="bStoolSeg" role="group" aria-label="Stool side"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div></div>
+      <div class="opt"><span>How many tables</span><div class="seg" id="bCountSeg" role="group" aria-label="How many tables"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div></div>
+      <div class="opt" id="bArrRow"><span>Joined as</span><div class="seg" id="bArrSeg" role="group" aria-label="Joined as"><button type="button" data-v="island">Island</button><button type="button" data-v="line">Long run</button></div></div>
+    </section>
+    </div>
+    <div class="grp" id="cartCtl" hidden>
+    <section>
+      <h2>Size</h2>
+      <div class="sl"><label for="cL">Length</label><output id="ocL"></output><input type="range" id="cL" min="36" max="60" step="1"></div>
+      <div class="sl"><label for="cD">Depth</label><output id="ocD"></output><input type="range" id="cD" min="18" max="30" step="1"></div>
+      <div class="sl"><label for="cH">Top height</label><output id="ocH"></output><input type="range" id="cH" min="34" max="48" step="1"></div>
+      <div class="opt"><span>Wheel size</span><div class="seg" id="cWheelSeg" role="group" aria-label="Wheel size"><button type="button" data-v="3">3 in</button><button type="button" data-v="4">4 in</button><button type="button" data-v="5">5 in</button></div></div>
+    </section>
+    <section>
+      <h2>Inside</h2>
+      <div class="sl"><label for="cShelves">Shelves for paint and brushes</label><output id="ocS"></output><input type="range" id="cShelves" min="2" max="6" step="1"></div>
+      <div class="sl"><label for="cBay">Roll bay width</label><output id="ocB"></output><input type="range" id="cBay" min="10" max="24" step="1"></div>
+      <div class="opt"><span>Bay dividers<small>Slots for offcuts and rolls</small></span><div class="seg" id="cSlotSeg" role="group" aria-label="Bay dividers"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div></div>
+      <div class="opt"><span>Open-top bay<small>Lets tall canvas rolls stand up</small></span><div class="seg" id="cOpenSeg" role="group" aria-label="Open-top bay"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div></div>
+    </section>
+    </div>
+    <section>
+      <h2>What you get</h2>
+      <div class="tiles" id="tiles"></div>
+      <ul class="notes" id="notes"></ul>
+    </section>
+    <section>
+      <h2>Shopping list</h2>
+      <div class="tcap">Wood</div><table id="tWood"></table>
+      <div class="tcap">Hardware</div><table id="tHw"></table>
+    </section>
+    <section>
+      <h2>Cut list</h2>
+      <table id="tCut"></table>
+    </section>
+    <button class="btn big" id="exportBottom" type="button">Export plan PDF</button>
+    <p class="fine">Preliminary woodworking plan, not an engineered or load-rated design. Quantities are estimates. Have a qualified fabricator confirm joints, casters and tip stability before you build or load it.</p>
+  </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const FR=['','⅛','¼','⅜','½','⅝','¾','⅞'];
+function f(v){const e=Math.round(v*8),w=Math.floor(e/8),r=e%8;return r?(w?w:'')+FR[r]:String(w)}
+function fp(v){const e=Math.round(v*8),w=Math.floor(e/8),r=e%8;if(!r)return String(w);const g=r%4===0?4:r%2===0?2:1;return (w?w+'-':'')+(r/g)+'/'+(8/g)}
+const P={L:96,D:36,H:72,wheel:5,doors:2,shelf:1,shelfL:26,shelfW:15,view:'finished',open:0};
+try{const s=JSON.parse(localStorage.getItem('cwp')||'null');if(s)for(const k in P)if(k in s&&typeof s[k]===typeof P[k])P[k]=s[k];P.open=0}catch(e){}
+
+function ffd(pieces,stock){const bins=[];pieces.slice().sort((a,b)=>b.len-a.len).forEach(p=>{let b=bins.find(b=>b.used+.125+p.len<=stock);if(!b){b={used:0,items:[]};bins.push(b);b.used=p.len}else b.used+=.125+p.len;b.items.push(p)});return bins}
+
+function model(p){
+  const T=.75,L=p.L,D=p.D,H=p.H,ch=p.wheel+1.5,Wf=D-1.5,Hf=H-1.5,cross=Wf-3,stud=Hf-7,clearH=stud-T,intW=cross;
+  const n=Math.max(3,Math.ceil(L/24)+1),studX=[...Array(n)].map((_,i)=>i*(L-3.5)/(n-1));
+  const sL=Math.min(p.shelfL,L-14),sW=Math.min(p.shelfW,intW-7.5),shelf=!!p.shelf&&sW>=6&&sL>=10,postX=1.5+sL;
+  let crossX=[...Array(n)].map((_,i)=>i*(L-1.5)/(n-1));
+  if(shelf){crossX=crossX.filter((x,i)=>i===0||i===n-1||Math.abs(x-postX)>=6);crossX.push(1.5,postX);crossX.sort((a,b)=>a-b)}
+  const stripH=Hf>48?Hf-48:0,seam=stripH>3.5,nC=L>72?6:4,nd=p.doors;
+  const y0=ch,yb=y0+T,yf=yb+3.5,yfl=yf+T,yt=yf+stud,total=ch+H,shelfY=(clearH-T)/2;
+  const parts=[],add=(kind,x,y,z,w,h,d)=>parts.push({kind,x,y,z,w,h,d});
+  const cA=shelf&&postX<16.5?postX+7.5:9,cM=crossX.reduce((a,b)=>Math.abs(b-L/2)<Math.abs(a-L/2)?b:a)+7.5,cx=nC===6?[cA,cM,L-9]:[cA,L-9],cz=[T+1.5+2.75,D-T-1.5-2.75];
+  add('ply',0,y0,0,L,T,D);
+  [T,D-T-1.5].forEach(z=>{add('wood',0,yb,z,L,3.5,1.5);add('wood',0,yt,z,L,3.5,1.5);studX.forEach(x=>add('wood',x,yf,z,3.5,stud,1.5));
+    if(seam)for(let i=0;i<n-1;i++)add('wood',studX[i]+3.5,yb+stripH-1.75,z,studX[i+1]-studX[i]-3.5,3.5,1.5)});
+  crossX.forEach(x=>{add('wood',x,yb,T+1.5,1.5,3.5,cross);add('wood',x,yt,T+1.5,1.5,3.5,cross)});
+  cx.forEach(x=>cz.forEach(z=>add('wood',x-6,yb,z-2.75,12,1.5,5.5)));
+  add('floor',0,yf,T+1.5,L,T,cross);
+  [0,D-T].forEach(z=>{if(stripH){add('skin',0,yb,z,L,stripH,T);add('skin',0,yb+stripH,z,L,48,T)}else add('skin',0,yb,z,L,Hf,T)});
+  add('skin',0,yt+3.5,0,L,T,D);
+  const zs=D-T-1.5-sW;
+  if(shelf){add('shelf',1.5,yfl+shelfY,zs,sL,T,sW);[[1.5,zs-1.5],[postX,zs-1.5],[postX,D-T-3]].forEach(([x,z])=>add('shelf',x,yfl,z,1.5,clearH,1.5))}
+  // lumber
+  const bay=(L-3.5*n)/(n-1),pc=[];
+  for(let i=0;i<4;i++)pc.push({len:L,name:'RAIL'});
+  for(let i=0;i<2*n;i++)pc.push({len:stud,name:'STUD'});
+  for(let i=0;i<2*crossX.length;i++)pc.push({len:cross,name:'CROSS'});
+  if(seam)for(let i=0;i<2*(n-1);i++)pc.push({len:Math.ceil(bay),name:'BLOCK'});
+  const bins=ffd(pc,96),b24=bins.length+1;
+  const st=[];for(let i=0;i<nd;i++){st.push({len:clearH-.5},{len:clearH-.5},{len:intW-5.5},{len:intW-5.5},{len:intW-5.5})}
+  const b13=ffd(st,96).length,b26=Math.ceil(nC*12.125/96),b22=shelf?3:0,b12=shelf?ffd([{len:sL+1.5},{len:sL},{len:sL},{len:sL},{len:sW}],96).length:0;
+  const wallSheets=stripH?2+(stripH<=23.9?1:2):(Hf<=23.9?1:2),onDoor=shelf&&nd>0&&96-H>=sW,offcut=48-D>=sW||48-cross>=sW||96-L>=sW||(stripH>23.9&&48-stripH>=sW),shelfSheet=shelf&&!onDoor&&!offcut,sheets=wallSheets+2+nd+1+(shelfSheet?1:0);
+  const crossTot=2*crossX.length,r=(v,m)=>Math.ceil(v/m)*m;
+  const est=2*((2*L+2*Hf)/6+(n-2)*Hf/12+(stripH?L/3:0))+2*((2*L+2*D)/6+crossX.length*Wf/8)+crossX.length*4;
+  const hw={casters:nC,bolts:nC*4,s3:r(crossTot*4+nC*3,25),s5:r(4*n,25),s158:r(est,50),s114:nd||shelf?r(nd*35+(shelf?30:0),50):0,br15:4*n,br2:8,ang:shelf?6:0,hinge:nd,latch:nd};
+  const plyArea=2*L*Hf+2*L*D+nd*D*H+L*cross+(shelf?sL*sW:0),lin=pc.reduce((a,b)=>a+b.len,0);
+  const weight=Math.round((plyArea/144*2.2+lin/12*1.3+nC*5+15)/10)*10;
+  const fitH=Math.floor(clearH-2),fitL=Math.floor(L-(nd?6:2)),lane=shelf?intW-sW-1.5:intW;
+  const notes=[];
+  if(total/D>2.4)notes.push('Tall for its depth, so it tips more easily. Add depth or lower the height.');
+  if(D>34)notes.push('Too deep for a standard 36 in doorway. Build it in the room where it will live.');
+  if(stripH&&stripH<6)notes.push('The bottom wall strip is only '+f(stripH)+' tall. A body height of 49 or less, or 57 or more, gives an easier seam.');
+  const info=[];if(nd)info.push('Room it needs: '+f(D)+' in for '+(nd===2?'each door':'the door')+' to swing open, and '+fitL+' in of open floor at one end to slide the longest canvas out.');
+  return {kind:'wall',p,T,L,D,H,ch,Wf,Hf,cross,stud,clearH,intW,n,studX,crossX,stripH,seam,nC,nd,shelf,sL,sW,postX,zs,shelfY,y0,yb,yf,yfl,yt,total,parts,cx,cz,bins,b24,b13,b26,b22,b12,sheets,hw,weight,fitH,fitL,lane,notes,info,onDoor,shelfSheet,bay,diag:Math.sqrt(L*L+Wf*Wf)};
+}
+
+// ---------- work table ----------
+const B={L:72,D:30,H:40,wheel:4,shelves:1,stool:1,count:3,arr:'island'};let KIND='wall';
+try{const s=JSON.parse(localStorage.getItem('cwp_b')||'null');if(s)for(const k in B)if(k in s&&typeof s[k]===typeof B[k])B[k]=s[k];const k=localStorage.getItem('cwp_kind');if(k==='bench'||k==='wall'||k==='cart')KIND=k}catch(e){}
+function curModel(){return KIND==='bench'?benchModel(B):KIND==='cart'?cartModel(C):model(P)}
+function benchModel(b){
+  const T=.75,o=1.5,L=b.L,D=b.D,H=b.H,ch=b.wheel+1.5,FL=L-3,FD=D-3,cross=FD-3,c=b.count;
+  const n=Math.max(3,Math.ceil(FL/24)+1),crossX=[...Array(n)].map((_,i)=>i*(FL-1.5)/(n-1));
+  const PH=H-ch-T-3.5-T-3.5-T-.25,six=L>60,nC=six?6:4;
+  const y0=ch,yb=y0+T,yd=yb+3.5,yp=yd+T,yt=yp+PH,ytop=yt+3.5,ys=yp+Math.round(PH/2)-T,sd=(FD-T)/2,nSh=b.shelves?(b.stool?1:2):0;
+  const cN=crossX.reduce((a,x)=>Math.abs(x-FL/2)<Math.abs(a-FL/2)?x:a),cM=cN>FL/2?cN-6:cN+7.5,cx=(six?[9,cM,FL-9]:[9,FL-9]).map(x=>x+o),cz=[o+1.5+2.75,D-o-1.5-2.75];
+  const legX=[o+T,o+FL-T-1.5].concat(six?[o+FL/2-.75]:[]);
+  const parts=[],add=(kind,x,y,z,w,h,d)=>parts.push({kind,x,y,z,w,h,d});
+  add('ply',o,y0,o,FL,T,FD);
+  [o,o+FD-1.5].forEach(z=>{add('wood',o,yb,z,FL,3.5,1.5);add('wood',o,yt,z,FL,3.5,1.5)});
+  crossX.forEach(x=>{add('wood',o+x,yb,o+1.5,1.5,3.5,cross);add('wood',o+x,yt,o+1.5,1.5,3.5,cross)});
+  cx.forEach(x=>cz.forEach(z=>add('wood',x-6,yb,z-2.75,12,1.5,5.5)));
+  add('floor',o,yd,o,FL,T,FD);add('skin',o,yp,o,T,PH,FD);add('skin',o+FL-T,yp,o,T,PH,FD);add('skin',o+T,yp,D/2-T/2,FL-2*T,PH,T);
+  legX.forEach(x=>[o,o+FD-3.5].forEach(z=>add('wood',x,yp,z,1.5,PH,3.5)));
+  if(nSh){add('shelf',o+T,ys,D/2+T/2,FL-2*T,T,sd);if(nSh>1)add('shelf',o+T,ys,o,FL-2*T,T,sd)}
+  add('top',0,ytop,0,L,T,D);add('hard',0,ytop+T,0,L,.25,D);
+  const pc=[];for(let i=0;i<4;i++)pc.push({len:FL,name:'RAIL'});for(let i=0;i<2*n;i++)pc.push({len:cross,name:'CROSS'});for(let i=0;i<legX.length*2;i++)pc.push({len:PH,name:'LEG'});
+  const bins=ffd(pc,96),b24=bins.length*c+1,b26=Math.ceil(nC*c*12.125/96),cl=[],fr=[];
+  for(let i=0;i<nSh*c;i++){cl.push({len:FL-1.5},{len:sd},{len:sd});fr.push({len:FL-1.5})}
+  const b12=nSh?ffd(cl,96).length:0,b13=nSh?ffd(fr,96).length:0;
+  const endsFit=(96-FL)>=Math.min(FD,PH)&&Math.max(FD,PH)<=48,sheetsPer=4+(endsFit?0:1),sheets=sheetsPer*c;
+  const r=(v,k)=>Math.ceil(v/k)*k,est=(2*(2*(FL+FD)/6+n*FD/8)+2*(FL+FD)/6+n*3+2*(PH/3+FD/3)+FL/3)*c;
+  const hw={casters:nC*c,bolts:nC*c*4,s3:r((n*8+nC*3)*c,25),s158:r(est,50),s114:r((nSh*14+10)*c,50),br15:legX.length*2*4*c,latch:(c-1)*2};
+  const area=L*D+2*FL*FD+2*FD*PH+(FL-1.5)*PH+nSh*(FL-1.5)*sd,lin=pc.reduce((a,p)=>a+p.len,0);
+  const weight=Math.round((area/144*2.2+L*D/144*.8+lin/12*1.3+nC*4+10)/10)*10;
+  const island=b.arr==='island',units=[...Array(c)].map((_,i)=>island?[0,i*D]:[i*L,0]),vL=island||c===1?L:L*c,vD=island&&c>1?D*c:D;
+  const notes=[],info=[];
+  if(D>34)notes.push('Too deep for a standard 36 in doorway. Build it in the room where it will live.');
+  if(PH<16)notes.push('Only '+f(PH)+' of storage height at this work height. Raise the table or use smaller wheels.');
+  info.push(H>=40?'This height pairs with a bar stool, 28 to 30 in seat. Feet rest on the lower deck.':H>=36?'This height pairs with a counter stool, 24 to 26 in seat. Feet rest on the lower deck.':'This is a low standing height. A stool will feel tall here.');
+  if(c>1)info.push('Joined tables need a level floor. Lock the wheels and close the latches so they do not drift.');
+  if(vD>60)info.push('The middle of a '+f(vD)+' deep island is a long reach. Plan to work from both sides.');
+  const tiles=[['wide',f(vL)+' × '+f(vD),c>1?'work surface with '+c+' tables joined':'work surface'],['',f(H)+' in','work height'],['','≈ '+weight+' lb','each table, empty'],['',f(sd)+' in','storage depth each side'],['',(sheets+c)+' + '+(b24+b26+b12+b13),'sheets + boards, '+(c>1?'all '+c+' tables':'one table')]];
+  return {kind:'bench',p:{wheel:b.wheel},b,T,L,D,H,ch,FL,FD,cross,n,crossX,studX:[],PH,nC,six,y0,yb,yd,yp,yt,ytop,ys,sd,nSh,cx,cz,legX,parts,bins,b24,b26,b12,b13,b22:0,sheets,sheetsPer,endsFit,count:c,units,vL,vD,total:H,nd:0,weight,hw,notes,info,tiles,diag:Math.sqrt(FL*FL+FD*FD)};
+}
+function benchLists(m){
+  const c=m.count,all=c>1?' All '+c+' tables.':'',h=m.hw;
+  const woodT=[[m.b24,'2 × 4 × 96','Straight and dry. Any 8 ft length works.','Frames and legs, 1 spare',[1.5,3.5]],[m.sheets,'¾ plywood 48 × 96','Paint-grade, flat. Confirm real thickness.','Top, base, deck, end panels, spine'+(m.nSh?', shelves':''),null],[c,'¼ hardboard 48 × 96','Tempered if you can get it.','Replaceable work skin',null],[m.b26,'2 × 6 × 96','Wide enough for the caster plates.','Caster blocks',[1.5,5.5]]];
+  if(m.b12)woodT.push([m.b12,'1 × 2 × 96','Actual ¾ × 1½.','Shelf cleats',[.75,1.5]]);if(m.b13)woodT.push([m.b13,'1 × 3 × 96','Actual ¾ × 2½. Straight ones.','Shelf front rails',[.75,2.5]]);
+  const hwT=[[h.casters,'Total-lock swivel casters',m.p.wheel+' in wheel. Rated '+Math.max(150,Math.ceil(m.weight/50)*50)+' lb or more each.','caster'],[h.bolts,'Bolts + washers + locknuts','Match the caster holes. 3 to 3½ long.','bolt'],[h.s3,'Structural screws, 3 in','Frames and caster blocks.','s3'],[h.s158,'Flat-head wood screws, 1⅝','Countersunk heads. All plywood to framing.','s1'],[h.s114,'Flat-head wood screws, 1¼','Cleats, shelf rails and the work skin.','s0'],[h.br15,'Corner braces, 1½ in','Top and bottom of every leg.','brace']];
+  if(h.latch)hwT.push([h.latch,'Draw latches','Two per joint, to pull the tables tight.','latch']);hwT.push(['1 set','Glue, filler, primer, paint','Sandpaper 120 / 220. Finish the base, leave the skin raw.','can']);
+  const cut=[[4*c,'Rails, 2×4',f(m.FL)],[2*m.n*c,'Crossmembers, 2×4',f(m.cross)],[m.legX.length*2*c,'Legs, 2×4',f(m.PH)],[m.nC*c,'Caster blocks, 2×6','12'],[c,'Top, plywood',f(m.L)+' × '+f(m.D)],[c,'Work skin, hardboard',f(m.L)+' × '+f(m.D)],[2*c,'Base and deck, plywood',f(m.FL)+' × '+f(m.FD)],[2*c,'End panels, plywood',f(m.FD)+' × '+f(m.PH)],[c,'Spine, plywood',f(m.FL-1.5)+' × '+f(m.PH)]];
+  if(m.nSh)cut.push([m.nSh*c,'Shelves, plywood','about '+f(m.FL-1.5)+' × '+f(m.sd)+', measure first']);
+  return {woodT,hwT,cut,wood:woodT.map(a=>[a[0],a[1],a[2]+' '+a[3]+'.']),hw:hwT.map(a=>[a[0],a[1],a[2]])};
+}
+function benchPanel(m){
+  const set=(id,v,u)=>{$(id).textContent=v;const s=document.createElement('small');s.textContent=u;$(id).appendChild(s)};
+  set('obL',f(m.L),'in');set('obD',f(m.D),'in');set('obH',f(m.H),'in');
+  const t=$('tiles');t.textContent='';m.tiles.forEach(x=>{const d=document.createElement('div');d.className='tile '+x[0];const b=document.createElement('b');b.textContent=x[1];const s=document.createElement('span');s.textContent=x[2];d.append(b,s);t.appendChild(d)});
+  const nl=$('notes');nl.textContent='';m.notes.forEach(x=>{const li=document.createElement('li');li.textContent=x;nl.appendChild(li)});m.info.forEach(x=>{const li=document.createElement('li');li.className='info';li.textContent=x;nl.appendChild(li)});
+  const l=benchLists(m);fillTable($('tWood'),l.wood);fillTable($('tHw'),l.hw);fillTable($('tCut'),l.cut);
+  $('doorCtl').style.display='none';$('bArrRow').style.display=m.count>1?'':'none';
+}
+// ---------- supply cart ----------
+const C={L:48,D:24,H:40,wheel:4,shelves:4,bay:16,slots:2,open:1};
+try{const s=JSON.parse(localStorage.getItem('cwp_c')||'null');if(s)for(const k in C)if(k in s&&typeof s[k]===typeof C[k])C[k]=s[k]}catch(e){}
+const SLUG={wall:'wall-storage',bench:'work-table',cart:'supply-cart'};
+function hashKind(){const h=(location.hash||'').slice(1);for(const k in SLUG)if(SLUG[k]===h)return k;return null}
+{const k=hashKind();if(k)KIND=k}
+function pack(ps){const sheets=[];ps.map(p=>p.w>=p.h?p:{w:p.h,h:p.w,l:p.l}).sort((a,b)=>b.h-a.h||b.w-a.w).forEach(p=>{let ok=false;for(const s of sheets){for(const r of s.rows){if(r.x+p.w<=96&&p.h<=r.h){s.items.push([r.x,r.y,p.w,p.h,p.l]);r.x+=p.w+.125;ok=true;break}}if(ok)break;if(s.y+p.h<=48){s.rows.push({x:p.w+.125,y:s.y,h:p.h});s.items.push([0,s.y,p.w,p.h,p.l]);s.y+=p.h+.125;ok=true;break}}
+  if(!ok)sheets.push({rows:[{x:p.w+.125,y:0,h:p.h}],y:p.h+.125,items:[[0,0,p.w,p.h,p.l]]})});return sheets}
+function cartModel(c){
+  const T=.75,L=c.L,D=c.D,H=c.H,ch=c.wheel+1.5,cross=D-3,n=Math.max(3,Math.ceil(L/24)+1),crossX=[...Array(n)].map((_,i)=>i*(L-1.5)/(n-1));
+  const PH=H-ch-T-3.5-T-T,bay=Math.min(c.bay,L-3*T-12),xd=L-T-bay-T,wA=xd-T,k=c.shelves,sd=D-T-.75,nb=c.slots,open=!!c.open;
+  const y0=ch,yb=y0+T,yd=yb+3.5,yp=yd+T,ytop=yp+PH,gap=(PH-k*T)/(k+1),shY=[...Array(k)].map((_,i)=>yp+(i+1)*gap+i*T);
+  const cx=[9,L-9],cz=[1.5+2.75,D-1.5-2.75],slotH=Math.round(PH*.6),slotX=[...Array(nb)].map((_,j)=>xd+T+(j+1)*bay/(nb+1)-T/2);
+  const parts=[],add=(kind,x,y,z,w,h,d)=>parts.push({kind,x,y,z,w,h,d});
+  add('ply',0,y0,0,L,T,D);[0,D-1.5].forEach(z=>add('wood',0,yb,z,L,3.5,1.5));crossX.forEach(x=>add('wood',x,yb,1.5,1.5,3.5,cross));cx.forEach(x=>cz.forEach(z=>add('wood',x-6,yb,z-2.75,12,1.5,5.5)));
+  add('floor',0,yd,0,L,T,D);add('skin',0,yp,0,T,PH,D);add('skin',L-T,yp,0,T,PH,D);add('skin',T,yp,0,L-2*T,PH,T);add('skin',xd,yp,T,T,PH,D-T);
+  shY.forEach(y=>{add('shelf',T,y,T,wA,T,sd);add('wood',T,y,D-.75,wA,1.5,.75)});
+  slotX.forEach(x=>add('ply',x,yp,T,T,slotH,D-T));
+  if(open){add('wood',xd+T,ytop-2.5,D-.75,bay,2.5,.75);for(let j=0;j<Math.min(nb+1,3);j++)add('roll',xd+T+(j+.5)*bay/(nb+1)-1.75,yp,D/2-1.75,3.5,PH+16,3.5)}
+  add('top',0,ytop,0,open?xd+T:L,T,D);
+  const pc=[{len:L,name:'RAIL'},{len:L,name:'RAIL'}];for(let i=0;i<n;i++)pc.push({len:cross,name:'CROSS'});
+  const bins=ffd(pc,96),b24=bins.length,b26=1,cl=[];for(let i=0;i<k;i++)cl.push({len:sd},{len:sd},{len:wA});const b12=ffd(cl,96).length,b13=open?1:0;
+  const pp=[{w:L,h:D,l:'base'},{w:L,h:D,l:'deck'},{w:D,h:PH,l:'end'},{w:D,h:PH,l:'end'},{w:L-2*T,h:PH,l:'back'},{w:D-T,h:PH,l:'divider'},{w:open?xd+T:L,h:D,l:'top'}];
+  for(let i=0;i<k;i++)pp.push({w:wA,h:sd,l:'shelf'});for(let i=0;i<nb;i++)pp.push({w:D-T,h:slotH,l:'slot'});
+  const sheetsPk=pack(pp),sheets=sheetsPk.length,r=(v,q)=>Math.ceil(v/q)*q;
+  const est=2*(2*(L+D)/6)+4*(PH/4+D/6)+L/6+PH/2+PH/2+D/6+k*8+nb*8+(L+D)/3;
+  const hw={casters:4,bolts:16,s3:r(n*4+12,25),s158:r(est,50),s114:r(k*12+10,50),br15:8};
+  const area=pp.reduce((a,p)=>a+p.w*p.h,0),lin=pc.reduce((a,p)=>a+p.len,0),weight=Math.round((area/144*2.2+lin/12*1.3+25)/10)*10;
+  const notes=[],info=[];
+  if(H/D>2.2)notes.push('Tall for its depth. Keep paint and heavy things on the lowest shelves.');
+  if(gap<4)notes.push('Shelves are only '+f(gap)+' apart. Use fewer shelves or a taller cart.');
+  info.push('Set the height to match your work table and the cart docks against it as extra surface.');
+  info.push(open?'The roll bay has no lid, so canvas rolls taller than the cart stand in it. Strap them to the front rail.':'The roll bay is '+f(PH)+' tall inside. Turn on the open top for longer rolls.');
+  const tiles=[['wide',k+' shelves + roll bay','shelves '+f(wA)+' × '+f(sd)+', bay '+f(bay)+' wide'],['',f(H)+' in','top height'],['','≈ '+weight+' lb','empty'],['',f(gap)+' in','between shelves'],['',sheets+' + '+(b24+b26+b12+b13),'plywood sheets + boards']];
+  return {kind:'cart',p:{wheel:c.wheel},c,T,L,D,H,ch,cross,n,crossX,studX:[],PH,bay,xd,wA,k,sd,nb,open,y0,yb,yd,yp,ytop,gap,shY,slotX,slotH,cx,cz,parts,bins,b24,b26,b12,b13,sheets,sheetsPk,total:H,nd:0,weight,hw,notes,info,tiles,diag:Math.hypot(L,D)};
+}
+function cartLists(m){
+  const h=m.hw,woodT=[[m.sheets,'¾ plywood 48 × 96','Paint-grade, flat. Confirm real thickness.','Base, deck, panels, shelves, top',null],[m.b24,'2 × 4 × 96','Straight and dry.','Base frame',[1.5,3.5]],[m.b26,'2 × 6 × 96','Wide enough for the caster plates.','Caster blocks',[1.5,5.5]],[m.b12,'1 × 2 × 96','Actual ¾ × 1½.','Shelf cleats and front lips',[.75,1.5]]];
+  if(m.b13)woodT.push([m.b13,'1 × 3 × 96','Actual ¾ × 2½.','Front rail of the roll bay',[.75,2.5]]);
+  const hwT=[[h.casters,'Total-lock swivel casters',m.p.wheel+' in wheel. Rated 150 lb or more each.','caster'],[h.bolts,'Bolts + washers + locknuts','Match the caster holes. 3 to 3½ long.','bolt'],[h.s3,'Structural screws, 3 in','Base frame and caster blocks.','s3'],[h.s158,'Flat-head wood screws, 1⅝','Countersunk heads. Panels, deck and top.','s1'],[h.s114,'Flat-head wood screws, 1¼','Cleats, lips and shelves.','s0'],[h.br15,'Corner braces, 1½ in','Panels down to the deck.','brace'],['1 set','Glue, filler, primer, paint','Sandpaper 120 / 220. A strap or bungee for the rolls.','can']];
+  const cut=[[2,'Rails, 2×4',f(m.L)],[m.n,'Crossmembers, 2×4',f(m.cross)],[4,'Caster blocks, 2×6','12'],[2,'Base and deck, plywood',f(m.L)+' × '+f(m.D)],[2,'End panels, plywood',f(m.D)+' × '+f(m.PH)],[1,'Back, plywood',f(m.L-1.5)+' × '+f(m.PH)],[1,'Divider, plywood',f(m.D-.75)+' × '+f(m.PH)],[m.k,'Shelves, plywood','about '+f(m.wA)+' × '+f(m.sd)+', measure first'],[1,'Top, plywood',f(m.open?m.xd+.75:m.L)+' × '+f(m.D)]];
+  if(m.nb)cut.push([m.nb,'Bay dividers, plywood',f(m.D-.75)+' × '+f(m.slotH)]);
+  return {woodT,hwT,cut,wood:woodT.map(a=>[a[0],a[1],a[2]+' '+a[3]+'.']),hw:hwT.map(a=>[a[0],a[1],a[2]])};
+}
+function cartPanel(m){
+  const set=(id,v,u)=>{$(id).textContent=v;const s=document.createElement('small');s.textContent=u;$(id).appendChild(s)};
+  set('ocL',f(m.L),'in');set('ocD',f(m.D),'in');set('ocH',f(m.H),'in');set('ocS',String(m.k),'');set('ocB',f(m.bay),'in');
+  const t=$('tiles');t.textContent='';m.tiles.forEach(x=>{const d=document.createElement('div');d.className='tile '+x[0];const b=document.createElement('b');b.textContent=x[1];const s=document.createElement('span');s.textContent=x[2];d.append(b,s);t.appendChild(d)});
+  const nl=$('notes');nl.textContent='';m.notes.forEach(x=>{const li=document.createElement('li');li.textContent=x;nl.appendChild(li)});m.info.forEach(x=>{const li=document.createElement('li');li.className='info';li.textContent=x;nl.appendChild(li)});
+  const l=cartLists(m);fillTable($('tWood'),l.wood);fillTable($('tHw'),l.hw);fillTable($('tCut'),l.cut);$('doorCtl').style.display='none';
+}
+function applyKind(){document.documentElement.dataset.kind=KIND;['wall','bench','cart'].forEach(k=>$(k+'Ctl').hidden=KIND!==k);try{history.replaceState(null,'','#'+SLUG[KIND])}catch(e){}}
+window.addEventListener('hashchange',()=>{const k=hashKind();if(k&&k!==KIND){KIND=k;applyKind();syncUI();build();save()}});
+
+// ---------- lists ----------
+function lists(m){
+  if(m.kind==='bench')return benchLists(m);
+  if(m.kind==='cart')return cartLists(m);
+  const wood=[[m.b24,'2 × 4 × 96','True 96 long, not 92⅝ precut studs. Frames, studs, blocking, 1 spare.'],[m.sheets,'¾ plywood, 48 × 96','Paint-grade. Walls, caps, floor'+(m.nd?', doors':'')+(m.shelf?', shelf':'')+'.'],[m.b26,'2 × 6 × 96','Caster blocks.']];
+  if(m.b22)wood.push([m.b22,'2 × 2 × 96','Shelf posts.']);
+  if(m.b12)wood.push([m.b12,'1 × 2 × 96','Shelf cleats, rails, stop.']);
+  if(m.b13)wood.push([m.b13,'1 × 3 × 96','Door stiffeners.']);
+  const h=m.hw,hw=[[h.casters,'Total-lock swivel casters, '+m.p.wheel+' in','Rated '+Math.max(150,Math.ceil(m.weight/2/50)*50)+' lb or more each.'],[h.bolts,'Bolts, washers, locknuts','Match the caster holes, 3 to 3½ long.'],[h.s3,'Structural screws, 3 in','Frames and caster blocks.'],[h.s5,'Structural screws, 5 in','Top rail into studs.'],[h.s158,'Flat-head wood screws, 1⅝','Countersunk. Plywood to framing.']];
+  if(h.s114)hw.push([h.s114,'Flat-head wood screws, 1¼','Door stiffeners and cleats.']);
+  hw.push([h.br15,'Corner braces, 1½ in','Two per stud base.'],[h.br2,'Heavy corner braces, 2 in','Corners of both end openings.']);
+  if(h.ang)hw.push([h.ang,'Small angles','Shelf posts.']);
+  if(h.hinge)hw.push([h.hinge,'Continuous hinge, '+f(Math.ceil(m.H/12)*12)+' in','Trim to '+f(m.H)+'. Rated for the door weight.'],[h.latch+' + '+h.latch,'Push latches + positive catches','Catches hold doors shut while rolling.']);
+  hw.push(['1 set','Glue, filler, primer, paint','Sandpaper 120 / 220, felt, straps, countersink bit.']);
+  const cut=[[4,'Rails, 2×4',f(m.L)],[2*m.n,'Studs, 2×4',f(m.stud)],[2*m.crossX.length,'Crossmembers, 2×4',f(m.cross)]];
+  if(m.seam)cut.push([2*(m.n-1),'Seam blocks, 2×4','about '+f(m.bay)+', cut to fit']);
+  cut.push([m.nC,'Caster blocks, 2×6','12']);
+  if(m.stripH){cut.push([2,'Wall sheets, plywood',f(m.L)+' × 48'],[2,'Wall strips, plywood',f(m.L)+' × '+f(m.stripH)])}else cut.push([2,'Walls, plywood',f(m.L)+' × '+f(m.Hf)]);
+  cut.push([2,'Caps, plywood',f(m.L)+' × '+f(m.D)],[1,'Floor, plywood','about '+f(m.L)+' × '+f(m.cross)+', measure first']);
+  if(m.nd)cut.push([m.nd,'Doors, plywood','about '+f(m.D)+' × '+f(m.H)+', measure first']);
+  if(m.shelf)cut.push([1,'Shelf, plywood',f(m.sL)+' × '+f(m.sW)],[3,'Shelf posts, 2×2','about '+f(m.clearH)+', measure first']);
+  return {wood,hw,cut};
+}
+function fillTable(el,rows){el.textContent='';rows.forEach(r=>{const tr=el.insertRow(),a=tr.insertCell(),b=tr.insertCell();a.className='q';a.textContent=r[0];b.textContent=r[1];const s=document.createElement('small');s.textContent=r[2];b.appendChild(s)})}
+function renderPanel(m){
+  if(m.kind==='bench')return benchPanel(m);
+  if(m.kind==='cart')return cartPanel(m);
+  const set=(id,v,u)=>{$(id).textContent=v;const s=document.createElement('small');s.textContent=u;$(id).appendChild(s)};
+  set('oL',f(m.L),'in');set('oD',f(m.D),'in');set('oH',f(m.H),'in');set('oSL',f(m.sL),'in');set('oSW',f(m.sW),'in');
+  const tiles=[['wide',m.fitH+' × '+m.fitL,'largest canvas that fits, standing on its long edge'],['',f(m.total)+' in','tall on wheels'],['','≈ '+m.weight+' lb','empty'],['',f(m.lane)+' in','lane width'+(m.shelf?' beside the shelf':'')],['',m.sheets+' + '+(m.b24+m.b26+m.b22+m.b12+m.b13),'plywood sheets + boards']];
+  const t=$('tiles');t.textContent='';tiles.forEach(x=>{const d=document.createElement('div');d.className='tile '+x[0];const b=document.createElement('b');b.textContent=x[1];const s=document.createElement('span');s.textContent=x[2];d.append(b,s);t.appendChild(d)});
+  const nl=$('notes');nl.textContent='';m.notes.forEach(x=>{const li=document.createElement('li');li.textContent=x;nl.appendChild(li)});m.info.forEach(x=>{const li=document.createElement('li');li.className='info';li.textContent=x;nl.appendChild(li)});
+  const l=lists(m);fillTable($('tWood'),l.wood);fillTable($('tHw'),l.hw);fillTable($('tCut'),l.cut);
+  $('shelfSub').hidden=!P.shelf;$('doorCtl').style.display=P.doors?'':'none';
+}
+
+// ---------- 3D ----------
+let renderer,scene,camera,root,doorPivots=[],M=null,dirty=true,glOK=false;
+const cam={theta:-0.7,phi:1.12,zoom:1};
+const COL={roll:0xF2ECDD,top:0xEFE7D6,hard:0xB58E63,ply:0xEFE7D6,skin:0xF4EEE0,wood:0xD8B684,floor:0xE7DCC4,shelf:0x8FCBB0,steel:0x56626A,door:0xE9E0CC};
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function initGL(){
+  try{renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true})}catch(e){return}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(30,1,1,4000);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9aa3a0,.9));const d=new THREE.DirectionalLight(0xffffff,.5);d.position.set(140,260,200);scene.add(d);
+  root=new THREE.Group();scene.add(root);glOK=true;
+}
+function box(g,kind,x,y,z,w,h,d,edge){
+  const geo=new THREE.BoxGeometry(w,h,d),see=P.view==='xray'&&['skin','door','ply','top','hard'].includes(kind);
+  const mat=new THREE.MeshLambertMaterial({color:kind==='shelf'&&M&&M.kind!=='wall'?(M.kind==='bench'?0xF0A583:0x9DB7E8):COL[kind],transparent:see,opacity:see?.16:1,depthWrite:!see,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  const me=new THREE.Mesh(geo,mat);me.position.set(x+w/2,y+h/2,z+d/2);g.add(me);
+  const ln=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edge);ln.position.copy(me.position);g.add(ln);return me;
+}
+function build(){
+  M=curModel();renderPanel(M);if(!glOK)return;const m=M,vL=m.vL||m.L,vD=m.vD||m.D;
+  while(root.children.length){const o=root.children.pop();o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material)c.material.dispose()})}
+  scene.background=new THREE.Color(css('--stage'));
+  const edge=new THREE.LineBasicMaterial({color:0x3a4541}),g0=new THREE.Group();g0.position.set(-vL/2,0,-vD/2);root.add(g0);
+  (m.units||[[0,0]]).forEach(u=>{const g=new THREE.Group();g.position.set(u[0],0,u[1]);g0.add(g);
+  m.parts.forEach(p=>{if(P.view==='frame'&&['skin','top','hard','roll'].includes(p.kind))return;box(g,p.kind,p.x,p.y,p.z,p.w,p.h,p.d,edge)});
+  m.cx.forEach(x=>m.cz.forEach(z=>{box(g,'steel',x-2.25,m.ch-.25,z-2,4.5,.25,4,edge);
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(m.p.wheel/2,m.p.wheel/2,1.6,24),new THREE.MeshLambertMaterial({color:0x22292b}));w.rotation.x=Math.PI/2;w.position.set(x,m.p.wheel/2,z);g.add(w);
+    box(g,'steel',x-.6,m.p.wheel/2,z-1.1,1.2,m.ch-.25-m.p.wheel/2,2.2,edge)}))});const g=g0;
+  doorPivots=[];
+  if(P.view!=='frame')for(let i=0;i<m.nd;i++){const pv=new THREE.Group(),A=i===0;pv.position.set(A?0:m.L,m.y0,0);g.add(pv);box(pv,'door',A?-m.T:0,0,0,m.T,m.H,m.D,edge);pv.userData.sign=A?-1:1;doorPivots.push(pv)}
+  const grid=new THREE.GridHelper(288,24,new THREE.Color(css('--rule')),new THREE.Color(css('--rule')));root.add(grid);
+  const dm=new THREE.LineBasicMaterial({color:new THREE.Color(css('--accent'))}),pts=[[0,0,vD+8,vL,0,vD+8],[vL+8,0,0,vL+8,0,vD],[-6,0,vD+8,-6,m.total,vD+8]];
+  pts.forEach(a=>{const gg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0],a[1],a[2]),new THREE.Vector3(a[3],a[4],a[5])]);g.add(new THREE.Line(gg,dm))});
+  M.anchors=pts.map(a=>new THREE.Vector3((a[0]+a[3])/2-vL/2,(a[1]+a[4])/2,(a[2]+a[5])/2-vD/2));
+  $('chipL').textContent=f(vL);$('chipD').textContent=f(vD);$('chipH').textContent=f(m.total)+(m.kind==='wall'?' on wheels':' high');
+  setDoors();dirty=true;
+}
+function setDoors(){const a=P.open*Math.PI/180;doorPivots.forEach(p=>p.rotation.y=p.userData.sign*a);dirty=true}
+function frame(){
+  requestAnimationFrame(frame);if(!glOK||!M)return;const c=$('gl'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  if(c.width!==Math.round(w*renderer.getPixelRatio())||c.height!==Math.round(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);dirty=true}
+  if(!dirty)return;dirty=false;place(w/h);renderer.render(scene,camera);
+  const ids=['chipL','chipD','chipH'];M.anchors.forEach((v,i)=>{const q=v.clone().project(camera),e=$(ids[i]);e.style.left=((q.x+1)/2*w)+'px';e.style.top=((1-q.y)/2*h)+'px'});
+}
+function place(asp){
+  const m=M,span=Math.hypot(m.vL||m.L,m.vD||m.D,m.total)+16,vf=camera.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*asp);
+  const R=Math.max(span/2/Math.tan(vf),span/2/Math.tan(hf))*1.02*cam.zoom,ty=m.total/2;
+  camera.aspect=asp;camera.position.set(R*Math.sin(cam.phi)*Math.sin(cam.theta),ty+R*Math.cos(cam.phi),R*Math.sin(cam.phi)*Math.cos(cam.theta));camera.lookAt(0,ty,0);camera.updateProjectionMatrix();
+}
+(function orbit(){const c=$('gl'),pt=new Map();let pd=0;
+  c.addEventListener('pointerdown',e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.cursor='grabbing'});
+  c.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId);
+    if(pt.size===1){cam.theta-=(e.clientX-o[0])*.008;cam.phi=Math.min(1.52,Math.max(.25,cam.phi-(e.clientY-o[1])*.006))}
+    pt.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pt.size===2){const a=[...pt.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)cam.zoom=Math.min(2.2,Math.max(.45,cam.zoom*pd/d));pd=d}
+    dirty=true});
+  const up=e=>{pt.delete(e.pointerId);pd=0;c.style.cursor='grab'};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  c.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=Math.min(2.2,Math.max(.45,cam.zoom*(e.deltaY>0?1.08:.93)));dirty=true},{passive:false});
+})();
+
+// ---------- controls ----------
+function save(){try{localStorage.setItem('cwp',JSON.stringify(P));localStorage.setItem('cwp_b',JSON.stringify(B));localStorage.setItem('cwp_c',JSON.stringify(C));localStorage.setItem('cwp_kind',KIND)}catch(e){}}
+const CSL=[['cL','L'],['cD','D'],['cH','H'],['cShelves','shelves'],['cBay','bay']],CSEG=[['cWheelSeg','wheel'],['cSlotSeg','slots'],['cOpenSeg','open']];
+const BSEG=[['bWheelSeg','wheel',1],['bShelfSeg','shelves',1],['bStoolSeg','stool',1],['bCountSeg','count',1],['bArrSeg','arr',0]];
+function syncUI(){['L','D','H','shelfL','shelfW'].forEach(k=>$(k).value=P[k]);$('open').value=P.open;$('bL').value=B.L;$('bD').value=B.D;$('bH').value=B.H;CSL.forEach(([id,k])=>$(id).value=C[k]);CSEG.forEach(([id,k])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(C[k])))));
+  BSEG.forEach(([id,k])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(B[k])))));$('kindSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===KIND)));
+  [['wheelSeg','wheel'],['doorSeg','doors'],['shelfSeg','shelf'],['viewSeg','view']].forEach(([id,k])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(P[k])))))}
+['L','D','H','shelfL','shelfW'].forEach(k=>$(k).addEventListener('input',e=>{P[k]=+e.target.value;build();save()}));
+$('open').addEventListener('input',e=>{P.open=+e.target.value;setDoors()});
+[['wheelSeg','wheel',1],['doorSeg','doors',1],['shelfSeg','shelf',1],['viewSeg','view',0]].forEach(([id,k,num])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P[k]=num?+b.dataset.v:b.dataset.v;syncUI();build();save()}));
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.p.split(',').map(Number);['L','D','H','wheel','doors','shelf','shelfL','shelfW'].forEach((k,i)=>P[k]=a[i]);syncUI();build();save()});
+[['bL','L'],['bD','D'],['bH','H']].forEach(([id,k])=>$(id).addEventListener('input',e=>{B[k]=+e.target.value;build();save()}));
+BSEG.forEach(([id,k,num])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;B[k]=num?+b.dataset.v:b.dataset.v;syncUI();build();save()}));
+CSL.forEach(([id,k])=>$(id).addEventListener('input',e=>{C[k]=+e.target.value;build();save()}));
+CSEG.forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;C[k]=+b.dataset.v;syncUI();build();save()}));
+$('kindSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;KIND=b.dataset.v;applyKind();syncUI();build();save()});
+new MutationObserver(()=>build()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,5200)}
+
+// ---------- PDF ----------
+function snapshot(){if(!glOK)return null;const bg=scene.background,v=P.view,o=P.open;try{P.view='finished';P.open=0;build();scene.background=new THREE.Color(0xffffff);
+  const c=$('gl');place(c.clientWidth/c.clientHeight);renderer.render(scene,camera);const d=c.toDataURL('image/jpeg',.92),asp=c.width/c.height;P.view=v;P.open=o;build();return {d,asp}}catch(e){P.view=v;P.open=o;build();return null}}
+function buildPDF(m,snap){
+  const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'letter'}),PW=792,PH=612;
+  const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const INK=hx('#18221F'),MID=hx('#66706B'),RULE=hx('#D2D8D3'),WHITE=[255,255,255],ACC=hx({bench:'#D4522A',cart:'#2F5D8C'}[m.kind]||'#1F6B4F'),ACC_T=hx({bench:'#F6CFBD',cart:'#CFE0F2'}[m.kind]||'#D3E8DD'),DONE=hx('#ECEAE3'),DONE_LN=hx('#A7A79C'),STEEL=hx('#6F787D'),TINT2=hx('#E3EEF0'),SOFT=hx('#F3F6F3');
+  const FM={'⅛':'1/8','¼':'1/4','⅜':'3/8','½':'1/2','⅝':'5/8','¾':'3/4','⅞':'7/8'};
+  const asc=s=>String(s).replace(/(\d)([⅛¼⅜½⅝¾⅞])/g,(_,d,c)=>d+'-'+FM[c]).replace(/[⅛¼⅜½⅝¾⅞]/g,c=>FM[c]).replace(/≈\s?/g,'about ').replace(/×/g,'x');
+  const font=o=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||9)};
+  const tw=(s,o={})=>{font(o);s=asc(s);return doc.getTextWidth(s)+(o.cs||0)*s.length};
+  const tx=(x,y,s,o={})=>{s=asc(s);font(o);doc.setTextColor(...(o.c||INK));const w=doc.getTextWidth(s)+(o.cs||0)*s.length,a=o.a||'l';
+    if(o.rot){doc.text(s,x,PH-(a==='c'?y-w/2:y),{angle:90,charSpace:o.cs||0});return}
+    doc.text(s,a==='c'?x-w/2:a==='r'?x-w:x,PH-y,{charSpace:o.cs||0})};
+  const para=(x,y,w,s,o={})=>{font(Object.assign({s:9.5},o));const ls=doc.splitTextToSize(asc(s),w);ls.forEach(l=>{tx(x,y,l,Object.assign({s:9.5},o));y-=(o.lead||13)});return y};
+  const lines=(w,s,o={})=>{font(Object.assign({s:9.5},o));return doc.splitTextToSize(asc(s),w).length};
+  const rc=(x,y,w,h,o={})=>{if(w<=0||h<=0)return;if(o.r>=6&&!o.st){o=Object.assign({},o,{st:RULE,lw:.8})}if(o.dash)doc.setLineDashPattern(o.dash,0);if(o.f)doc.setFillColor(...o.f);if(o.st){doc.setDrawColor(...o.st);doc.setLineWidth(o.lw||.8)}
+    const st=o.f&&o.st?'FD':o.f?'F':'S';if(o.r)doc.roundedRect(x,PH-y-h,w,h,o.r,o.r,st);else doc.rect(x,PH-y-h,w,h,st);if(o.dash)doc.setLineDashPattern([],0)};
+  const ln=(a,b,c,d,col,lw,dash)=>{doc.setDrawColor(...(col||INK));doc.setLineWidth(lw||.8);doc.setLineDashPattern(dash||[],0);doc.line(a,PH-b,c,PH-d);doc.setLineDashPattern([],0)};
+  const circ=(x,y,r,f)=>{doc.setFillColor(...f);doc.circle(x,PH-y,r,'F')};
+  const label=(x,y,s,c)=>tx(x,y,String(s).toUpperCase(),{b:1,s:7.5,c:c||MID,cs:1.2});
+  const hdim=(x1,x2,y,s)=>{ln(x1,y,x2,y,INK,.6);ln(x1,y-4,x1,y+4,INK,.6);ln(x2,y-4,x2,y+4,INK,.6);const w=tw(s,{b:1,s:9})+8;rc((x1+x2)/2-w/2,y-5,w,10,{f:WHITE});tx((x1+x2)/2,y-3.2,s,{b:1,s:9,a:'c'})};
+  const vdim=(x,y1,y2,s)=>{ln(x,y1,x,y2,INK,.6);ln(x-4,y1,x+4,y1,INK,.6);ln(x-4,y2,x+4,y2,INK,.6);const w=tw(s,{b:1,s:9})+8;rc(x-5,(y1+y2)/2-w/2,10,w,{f:WHITE});tx(x+3.2,(y1+y2)/2,s,{b:1,s:9,a:'c',rot:1})};
+  const callout=(px,py,x,y,s,a,c)=>{ln(px,py,x,y,c||INK,.5);circ(px,py,1.8,c||INK);tx(x+(a==='r'?-3:3),y-3,s,{b:1,s:8.5,a:a||'l',c:c||INK})};
+  const check=(x,y,z)=>rc(x,y,z||11,z||11,{f:WHITE,st:INK,lw:1,r:2});
+  const ST={new:[ACC_T,ACC,1.1],done:[DONE,DONE_LN,.6],solid:[ACC,ACC,.6],steel:[STEEL,INK,.5],white:[WHITE,INK,.6],ink:[INK,INK,.5]};
+  const V=(ox,oy,s)=>({ox,oy,s,x:v=>ox+v*s,y:v=>oy+v*s,R(x,y,w,h,st){const a=ST[st];rc(ox+x*s,oy+y*s,w*s,h*s,{f:a[0],st:a[1],lw:a[2]})}});
+  const L=m.L,D=m.D,H=m.H,T=m.T,l=lists(m);let pg=0,y,s,v;const NAME={bench:'ROLLING WORK TABLE',cart:'ROLLING SUPPLY CART'}[m.kind]||'MOVEABLE WALL STORAGE';
+  const size=f(L)+' × '+f(D)+' × '+f(H);
+  const base=sec=>{if(pg)doc.addPage();pg++;tx(36,578,NAME+'  /  '+size,{b:1,s:7.5,c:MID,cs:1.2});tx(756,578,sec.toUpperCase()+'   ·   BUILD PLAN',{b:1,s:7.5,c:MID,cs:1.2,a:'r'});ln(36,568,756,568,RULE,.8);
+    tx(756,26,String(pg).padStart(2,'0'),{b:1,s:8,c:MID,a:'r'});tx(36,26,'All dimensions in inches. Generated plan, not engineered or load-rated. Quantities are estimates.',{s:7.5,c:MID})};
+  const title=(t,sub,num)=>{let x=36;if(num){tx(36,508,String(num).padStart(2,'0'),{b:1,s:50,c:ACC});x=112}tx(x,528,t,{b:1,s:24});tx(x,508,sub,{s:11,c:MID})};
+  const legend=(x,y)=>{rc(x,y,10,10,{f:ACC_T,st:ACC,lw:1});tx(x+15,y+1.5,'New this step',{s:8,c:MID});rc(x+82,y,10,10,{f:DONE,st:DONE_LN,lw:.6});tx(x+97,y+1.5,'Already built',{s:8,c:MID})};
+  const mids=a=>a.slice(1,-1);
+  const studC=mids(m.studX).map(x=>x+1.75),crossC=m.crossX.filter((x,i)=>i>0&&i<m.crossX.length-1&&x!==1.5).map(x=>x+.75);
+  const list=a=>a.map(f).join(', ').replace(/, ([^,]*)$/,' and $1');
+
+  // shared drawings
+  const plan=v=>{v.R(0,0,L,T,'done');v.R(0,D-T,L,T,'done');m.studX.forEach(x=>{v.R(x,T,3.5,1.5,'done');v.R(x,D-T-1.5,3.5,1.5,'done')});
+    const z0=T+1.5;rc(v.x(0),v.y(z0),L*v.s,m.lane*v.s,{f:TINT2});
+    if(m.shelf){rc(v.x(m.postX+1.5),v.y(m.zs),(L-m.postX-1.5)*v.s,m.sW*v.s,{f:SOFT});v.R(1.5,m.zs,m.sL,m.sW,'new');[[1.5,m.zs-1.5],[m.postX,m.zs-1.5],[m.postX,D-T-3]].forEach(a=>v.R(a[0],a[1],1.5,1.5,'solid'));
+      tx(v.x(1.5+m.sL/2),v.y(m.zs+m.sW/2)-3,'shelf '+f(m.sL)+' × '+f(m.sW),{b:1,s:8.5,c:ACC,a:'c'});
+      if((L-m.postX)*v.s>90)tx(v.x((L+m.postX)/2),v.y(m.zs+m.sW/2)-3,'SECOND LANE',{b:1,s:8,a:'c',cs:.6})}
+    tx(v.x(L/2),v.y(z0+m.lane/2)-3,'LONG LANE  ·  full length  ·  '+f(m.lane)+' wide',{b:1,s:8.5,a:'c',cs:.4});
+    for(let i=0;i<m.nd;i++)v.R(i?L:-T,0,T,D,'ink');
+    tx(v.x(-3.2),v.y(D/2),m.nd?'DOOR A':'OPEN END',{b:1,s:8,c:MID,a:'c',cs:1.2,rot:1});tx(v.x(L)+14,v.y(D/2),m.nd>1?'DOOR B':'OPEN END',{b:1,s:8,c:MID,a:'c',cs:1.2,rot:1})};
+  const section=(v,dims)=>{const b=m.yfl-m.y0;v.R(0,-b,D,b,'done');v.R(0,m.clearH,D,4.25,'done');v.R(0,0,T,m.clearH,'done');v.R(D-T,0,T,m.clearH,'done');v.R(T,0,1.5,m.clearH,'done');v.R(D-T-1.5,0,1.5,m.clearH,'done');
+    const x0=T+1.5;let lx=x0;
+    if(m.shelf){v.R(x0+m.sW,0,1.5,m.clearH,'solid');v.R(x0,m.shelfY,m.sW,T,'solid');const ch=Math.min(24,m.shelfY-3),k=Math.max(1,Math.floor((m.sW-2)/3.2));for(let i=0;i<Math.min(k,4);i++){v.R(x0+1.5+3.2*i,0,1.5,ch,'white');v.R(x0+1.5+3.2*i,m.shelfY+T,1.5,ch,'white')}lx=x0+m.sW+1.5}
+    const kk=Math.max(1,Math.min(4,Math.floor((m.lane-2)/3.3)));for(let i=0;i<kk;i++)v.R(lx+1.5+3.3*i,0,1.5,m.fitH,'white');
+    if(dims){if(m.shelf){vdim(v.x(-5),v.y(0),v.y(m.shelfY),f(m.shelfY));vdim(v.x(-5),v.y(m.shelfY+T),v.y(m.clearH),f(m.shelfY));hdim(v.x(x0),v.x(x0+m.sW),v.y(-b)-14,f(m.sW))}
+      vdim(v.x(D)+16,v.y(0),v.y(m.fitH),m.fitH+' canvas');hdim(v.x(lx),v.x(D-T-1.5),v.y(-b)-14,f(m.lane))}};
+  const elev=(v,stage)=>{m.cx.forEach(x=>{v.R(x-2.5,m.ch-1.3,5,1.3,'steel');circ(v.x(x),v.y(m.p.wheel/2),m.p.wheel/2*v.s,INK);circ(v.x(x),v.y(m.p.wheel/2),.8*v.s,STEEL)});
+    v.R(0,m.y0,L,T,'done');
+    if(stage<5){v.R(0,m.yb,L,3.5,'done');v.R(0,m.yf,L,T,stage===3?'new':'done');
+      m.studX.forEach(x=>{v.R(x,m.yf,3.5,m.stud,stage===3?'new':'done');if(stage===3)[[x,-1],[x+3.5,1]].forEach(a=>{if(a[0]>0&&a[0]<L){ln(v.x(a[0]),v.y(m.yf),v.x(a[0]+1.6*a[1]),v.y(m.yf),INK,1.6);ln(v.x(a[0]),v.y(m.yf),v.x(a[0]),v.y(m.yf+1.7),INK,1.6)}})});
+      if(stage===4){v.R(0,m.yt,L,3.5,'new');if(m.seam)for(let i=0;i<m.n-1;i++)v.R(m.studX[i]+3.5,m.yb+m.stripH-1.75,m.studX[i+1]-m.studX[i]-3.5,3.5,'new')}}
+    else{if(m.stripH){v.R(0,m.yb,L,m.stripH,'new');v.R(0,m.yb+m.stripH,L,48,'new')}else v.R(0,m.yb,L,m.Hf,'new');v.R(0,m.yt+3.5,L,T,'solid');
+      const rows=m.stripH?[[m.yb,m.yb+m.stripH],[m.yb+m.stripH,m.yt+3.5]]:[[m.yb,m.yt+3.5]],k=Math.round(L/6);
+      rows.forEach(r=>{for(let i=0;i<=k;i++){const x=.6+i*(L-1.2)/k;circ(v.x(x),v.y(r[0]+.7),.9,INK);circ(v.x(x),v.y(r[1]-.7),.9,INK)}m.studX.forEach(sx=>{for(let y=r[0]+11.7;y<r[1]-3;y+=11.6)circ(v.x(sx+1.75),v.y(y),.9,INK)})})}};
+
+  const cover=(w1,w2,nSteps,stats,strap)=>{
+  pg=1;tx(48,560,'BLOCK & ROLL  /  BUILD PLAN',{b:1,s:8,c:MID,cs:1.5});tx(744,560,size,{b:1,s:8,c:MID,cs:1.5,a:'r'});
+  tx(46,486,w1,{b:1,s:56});tx(46,430,w2,{b:1,s:56});tx(48,398,'Shop it, cut it, build it. '+nSteps+' steps, sized for you.',{s:14,c:MID});rc(48,366,60,4,{f:ACC});
+  stats.forEach((a,i)=>{const x=48+(i%2)*160,y=310-Math.floor(i/2)*62;tx(x,y,a[0],{b:1,s:24});label(x,y-15,a[1])});
+  if(snap){let w=360,h=w/snap.asp;if(h>320){h=320;w=h*snap.asp}doc.addImage(snap.d,'JPEG',392+(360-w)/2,PH-510+(320-h)/2,w,h)}
+  tx(752,530,strap,{b:1,s:7.5,c:ACC,cs:1.3,a:'r'});
+  rc(48,44,696,62,{f:WHITE,r:8});label(64,86,'Read first',ACC);
+  para(64,71,665,'This plan was generated from the dimensions you chose. It is a preliminary woodworking plan, not an engineered or load-rated design. Have a qualified fabricator confirm the joints, caster mounting, sideways stiffness and tip stability before you order cuts, load it, or use it in a workshop.');
+
+  };
+  const pageWood=wood=>{
+  base('Shop  1 / 2');title('Shopping: wood','Straight, dry lumber. Flat paint-grade plywood. Tick as you load the cart.');
+  wood.forEach((a,i)=>{const x=36+(i%3)*244,y=276-Math.floor(i/3)*222;rc(x,y,232,208,{f:WHITE,r:8});check(x+16,y+178,14);tx(x+216,y+160,String(a[0]),{b:1,s:44,c:ACC,a:'r'});tx(x+16,y+132,a[1],{b:1,s:15});
+    const yy=para(x+16,y+114,200,a[2],{lead:12.5});label(x+16,yy-6,'For');para(x+16,yy-20,200,a[3],{c:MID,lead:12.5});
+    if(a[4]){rc(x+16,y+16,a[4][1]*9,a[4][0]*9,{f:ACC_T,st:ACC,lw:1});tx(x+24+a[4][1]*9,y+18,'end profile',{s:7.5,c:MID})}else{rc(x+16,y+16,76,38,{f:ACC_T,st:ACC,lw:1});tx(x+100,y+18,'48 × 96 sheet',{s:7.5,c:MID})}});
+
+  };
+  const pageHw=hw=>{
+  base('Shop  2 / 2');title('Shopping: hardware and tools','Pick rated products. Counts are rounded up to box sizes.');
+  const ic=(k,x,y)=>{doc.setDrawColor(...INK);doc.setFillColor(...STEEL);doc.setLineWidth(1.2);const Y=q=>PH-y-q;
+    if(k==='caster'){doc.rect(x,Y(24),26,4,'FD');circ(x+13,y+9,9,INK)}else if(k==='bolt'){doc.rect(x,Y(25),12,5,'FD');doc.rect(x+4,Y(20),4,20,'FD')}
+    else if(k[0]==='s'){const n={s5:26,s3:19,s1:12,s0:9}[k];doc.line(x+3,Y(25),x+15,Y(25));doc.line(x+9,Y(25),x+9,Y(25-n))}
+    else if(k==='brace'){doc.setLineWidth(3);doc.line(x+3,Y(25),x+3,Y(3));doc.line(x+3,Y(3),x+25,Y(3))}
+    else if(k==='hinge'){doc.rect(x+6,Y(26),8,26,'FD');for(let i=0;i<5;i++)doc.line(x+6,Y(4+i*5),x+14,Y(4+i*5))}
+    else if(k==='latch'){doc.rect(x,Y(18),18,10,'FD');doc.rect(x+18,Y(15),8,4,'FD')}else{doc.rect(x+3,Y(22),20,22,'FD')}};
+  hw.forEach((a,i)=>{const x=36+(i%4)*183,y=378-Math.floor(i/4)*110;rc(x,y,174,101,{f:WHITE,r:7});check(x+12,y+76,12);ic(a[3],x+136,y+62);tx(x+32,y+76,String(a[0]),{b:1,s:17,c:ACC});tx(x+12,y+55,a[1],{b:1,s:9.5});para(x+12,y+41,152,a[2],{s:8.5,c:MID,lead:11})});
+  rc(36,48,720,92,{f:WHITE,r:8});label(52,120,'Tools',ACC);
+  ['Saw, or store cuts','Drill / driver','Countersink bit','Clamps × 4','Framing square','Tape + pencil','Level','Sander','Wrenches','Step ladder','Roller + tray','2 helpers'].forEach((t,i)=>{const x=52+(i%6)*117,y=96-Math.floor(i/6)*24;rc(x,y-1,9,9,{st:INK,lw:.9,r:1.5});tx(x+15,y,t,{s:9.5})});
+
+  };
+  const pageLumber=(rows,totals)=>{
+  base('Cut  1 / 2');title('Cut list: lumber','Each bar is one 96 in board. '+({bench:'Orange',cart:'Blue'}[m.kind]||'Green')+' = cut now. Grey = cut to fit later.');rc(36,48,720,436,{f:WHITE,r:8});
+  const S=4.7,gap=Math.min(40,370/rows.length);y=442;
+  rows.forEach(r=>{tx(60,y+2,r[0]+' ×',{b:1,s:15,c:ACC});tx(104,y+3,r[1],{b:1,s:9.5});let x=230,used=0;r[2].forEach(g=>{const w=g[0]*S,c=g[2]==='now'?[ACC_T,ACC]:g[2]==='later'?[DONE,DONE_LN]:[WHITE,RULE];rc(x,y,w,13,{f:c[0],st:c[1],lw:.9});if(w>tw(g[1],{b:1,s:8})+6)tx(x+w/2,y+3.4,g[1],{b:1,s:8,a:'c',c:g[2]==='spare'?MID:INK});else if(w>20)tx(x+w/2,y+3.4,f(g[0]),{b:1,s:8,a:'c'});x+=w;used+=g[0]});
+    if(96-used>1){rc(x,y,(96-used)*S,13,{f:WHITE,st:RULE,lw:.9});if((96-used)*S>40)tx(x+(96-used)*S/2,y+3.4,'spare',{b:1,s:8,a:'c',c:MID})}y-=gap});
+  rc(60,58,672,30,{f:SOFT,r:6});label(74,69,'Totals to cut now',ACC);tx(200,69,totals,{b:1,s:9.5});
+
+  };
+  const pagePly=(sh,sub)=>{
+  base('Cut  2 / 2');title('Cut list: plywood',sub);
+  const rws=Math.ceil(sh.length/4),th=(436-(rws-1)*12)/rws,ps=th>180?1.5:.95;
+  sh.forEach((a,i)=>{const x=36+(i%4)*183,y=484-th-Math.floor(i/4)*(th+12);rc(x,y,174,th,{f:WHITE,r:7});tx(x+14,y+th-38,String(i+1),{b:1,s:26,c:ACC});tx(x+46,y+th-28,a[0],{b:1,s:10});tx(x+46,y+th-41,a[1],{s:8.5,c:MID});
+    const pv=V(x+15,y+38,ps);rc(pv.x(0),pv.y(0),96*ps,48*ps,{f:SOFT,st:RULE,lw:.8});a[2].forEach(p=>{pv.R(p[0],p[1],p[2],p[3],a[3]?'new':'done');if(p[2]*ps<34)tx(pv.x(p[0]+p[2]/2)+3,pv.y(p[1]+p[3]/2),p[4],{b:1,s:7.5,a:'c',rot:1});else tx(pv.x(p[0]+p[2]/2),pv.y(p[1]+p[3]/2)-3,p[4],{b:1,s:8.5,a:'c'})});
+    rc(x+15,y+14,10,10,{f:a[3]?ACC_T:DONE,st:a[3]?ACC:DONE_LN,lw:.9});tx(x+31,y+16,a[3]?'Cut now':'Cut after the frame is up',{s:8.5,c:MID})});
+
+  };
+  const renderSteps=steps=>{
+  const N=steps.length;
+  steps.forEach((st,i)=>{base('Build  '+(i+1)+' / '+N);title(st[0],st[1],i+1);rc(36,48,500,436,{f:WHITE,r:8});st[5]();legend(52,60);
+    let x=556,y=474;label(x,y,'Grab',ACC);y-=17;st[2].forEach(g=>{tx(x+24,y,String(g[0]),{b:1,s:10,c:ACC,a:'r'});y=para(x+32,y,168,g[1],{lead:12.5})-2.5});
+    y-=9;label(x,y,'Do',ACC);y-=18;st[3].forEach((d,k)=>{circ(x+7,y+3.2,7.5,INK);tx(x+7,y,String(k+1),{b:1,s:8.5,c:WHITE,a:'c'});y=para(x+22,y,178,d,{lead:12.5})-5});
+    const hh=26+st[4].reduce((a,c)=>a+13*lines(160,c,{b:1})+3,0);rc(x,48,200,hh,{f:WHITE,st:ACC,lw:1.2,r:6});label(x+12,48+hh-16,'Check before moving on',ACC);let yy=48+hh-32;st[4].forEach(c=>{check(x+12,yy-2,9);yy=para(x+28,yy,160,c,{b:1})-3});
+    for(let k=0;k<N;k++)rc(470+k*16,24,11,5,{f:k<=i?ACC:RULE})});
+  };
+  const benchPDF=()=>{
+    const b=m,o=1.5,FL=b.FL,FD=b.FD,PHt=b.PH,c=b.count,bl=benchLists(b),per=c>1?' per table':'';
+    const belev=(v,st)=>{const S=p=>p===st?'new':'done';b.cx.forEach(x=>{v.R(x-2.5,b.ch-1.3,5,1.3,'steel');circ(v.x(x),v.y(b.p.wheel/2),b.p.wheel/2*v.s,INK);circ(v.x(x),v.y(b.p.wheel/2),.8*v.s,STEEL)});
+      v.R(o,b.y0,FL,T,S(2));v.R(o,b.yb,FL,3.5,S(1));if(st<3)return;v.R(o,b.yd,FL,T,S(3));if(st>=4)v.R(o+T,b.yp,FL-2*T,PHt,S(4));
+      v.R(o,b.yp,T,PHt,S(3));v.R(o+FL-T,b.yp,T,PHt,S(3));b.legX.forEach(x=>v.R(x,b.yp,1.5,PHt,S(3)));
+      if(st>=5&&b.nSh)v.R(o+T,b.ys,FL-2*T,T,S(5));if(st>=4)v.R(o,b.yt,FL,3.5,S(4));if(st>=6){v.R(0,b.ytop,L,T,S(6));v.R(0,b.ytop+T,L,.25,'solid')}};
+    const bsec=(v,st)=>{const S=p=>p===st?'new':'done';b.cz.forEach(z=>{v.R(z-2,b.ch-1.3,4,1.3,'steel');rc(v.x(z)-.8*v.s,v.y(0),1.6*v.s,b.p.wheel*v.s,{f:INK})});
+      v.R(o,b.y0,FD,T,'done');v.R(o,b.yb,1.5,3.5,'done');v.R(o+FD-1.5,b.yb,1.5,3.5,'done');v.R(o+1.5,b.yb,FD-3,3.5,'done');v.R(o,b.yd,FD,T,'done');
+      v.R(o,b.yp,3.5,PHt,'done');v.R(o+FD-3.5,b.yp,3.5,PHt,'done');v.R(D/2-T/2,b.yp,T,PHt,'done');
+      if(st>=5&&b.nSh){v.R(D/2+T/2,b.ys,b.sd,T,S(5));v.R(D/2+T/2,b.ys-1.5,.75,1.5,S(5));v.R(o+FD-.75,b.ys-2.5,.75,2.5,S(5));if(b.nSh>1){v.R(o,b.ys,b.sd,T,S(5));v.R(D/2-T/2-.75,b.ys-1.5,.75,1.5,S(5));v.R(o,b.ys-2.5,.75,2.5,S(5))}}
+      v.R(o,b.yt,1.5,3.5,'done');v.R(o+FD-1.5,b.yt,1.5,3.5,'done');v.R(o+1.5,b.yt,FD-3,3.5,'done');if(st>=6){v.R(0,b.ytop,D,T,S(6));v.R(0,b.ytop+T,D,.25,'solid')}};
+    const joined=(v,lab)=>{b.units.forEach((u,i)=>{v.R(u[0],u[1],L,D,'new');rc(v.x(u[0]+o),v.y(u[1]+o),FL*v.s,FD*v.s,{st:DONE_LN,lw:.5,dash:[3,2]});if(lab)tx(v.x(u[0]+L/2),v.y(u[1]+D/2)-3,c>1?'TABLE '+(i+1):'TOP '+f(L)+' × '+f(D),{b:1,s:8.5,a:'c',cs:1});
+      if(i)[.2,.8].forEach(k=>{const lx=b.b.arr==='island'?u[0]+L*k:u[0],lz=b.b.arr==='island'?u[1]:u[1]+D*k;rc(v.x(lx)-4,v.y(lz)-4,8,8,{f:STEEL,st:INK,lw:.5})})})};
+    const joint=(x0,y0)=>{label(x0,y0+100,'Joint, close up');const d=V(x0+10,y0,11);d.R(0,6,13,1.5,'new');d.R(5,0,1.5,6,'new');[5.4,6.1].forEach(x=>{ln(d.x(x),d.y(7.9),d.x(x),d.y(4.2),INK,1.3);ln(d.x(x)-2.5,d.y(7.9),d.x(x)+2.5,d.y(7.9),INK,1.3)});tx(d.x(.3),d.y(6.45),'rail on edge',{s:8});tx(d.x(7),d.y(2.5),'crossmember',{s:8});callout(d.x(6.1),d.y(8.1),d.x(9),d.y(9.3),'2 × 3 in screws, predrilled')};
+    const csk=(X,Y)=>{label(X,Y+104,'Every screw',ACC);rc(X,Y+22,78,44,{f:DONE,st:DONE_LN,lw:.6});rc(X,Y+66,78,24,{f:ACC_T,st:ACC,lw:1});doc.setFillColor(...INK);doc.triangle(X+29,PH-Y-87,X+49,PH-Y-87,X+39,PH-Y-76,'F');ln(X+39,Y+78,X+39,Y+34,INK,3);rc(X+29,Y+87,20,3,{f:WHITE,st:INK,lw:.5});tx(X+3,Y+70,'plywood',{s:7});tx(X+3,Y+26,'frame',{s:7,c:MID});para(X,Y+8,84,'Countersink first. Heads sit below the face so the skin lies flat.',{b:1,s:8.5,lead:11.5})};
+    const cC=b.crossX.slice(1,-1).map(x=>x+.75),boards=b.b24+b.b26+b.b12+b.b13,nSt=6+(b.nSh?1:0)+(c>1?1:0);
+    cover('Rolling','work table',nSt,[[f(L)+' × '+f(D),'top of one table'],[f(H),'work height'],[c>1?f(b.vL)+' × '+f(b.vD):f(b.sd),c>1?c+' tables joined':'storage depth each side'],['≈ '+b.weight+' lb','each table, empty'],[String(b.sheets+c),'sheets'+(c>1?', all tables':'')],[String(boards),'boards'+(c>1?', all tables':'')]],'WORK SURFACE  ·  STORAGE BELOW  ·  ROLLS, LOCKS'+(c>1?' AND JOINS':''));
+    base('Overview');title('What you are building',c>1?c+' tables that roll apart or join into one surface.':'One rolling table with storage below.');rc(36,48,720,436,{f:WHITE,r:8});
+    label(60,466,'Top view'+(c>1?', joined':''));s=Math.min(330/b.vL,165/b.vD);v=V(84,446-b.vD*s,s);joined(v,1);hdim(v.x(0),v.x(b.vL),v.y(0)-14,f(b.vL));vdim(v.x(b.vL)+16,v.y(0),v.y(b.vD),f(b.vD));
+    label(500,466,'End view, panel off');s=Math.min(3.4,170/H,150/D);v=V(540,448-H*s,s);bsec(v,6);vdim(v.x(D)+16,v.y(0),v.y(H),f(H));hdim(v.x(0),v.x(D),v.y(0)-14,f(D));
+    ln(52,246,740,246,RULE,.8);label(60,230,'Side view, one table');s=Math.min(360/L,140/H);v=V(84,66,s);belev(v,6);hdim(v.x(0),v.x(L),v.y(H)+12,f(L));vdim(v.x(L)+14,v.y(b.yp),v.y(b.yt),f(PHt)+' storage');
+    y=206;[[f(H),'work height. '+b.info[0]],['≈ '+b.weight+' lb','each table, empty.'],[f(b.sd)+' deep','storage each side of the centre spine.']].forEach(a=>{tx(520,y,a[0],{b:1,s:18,c:ACC});y=para(520,y-15,220,a[1],{lead:12.5})-14});
+    pageWood(bl.woodT);pageHw(bl.hwT);
+    const groups=[];b.bins.forEach(q=>{const k=q.items.map(i=>i.name+i.len).join('|'),g=groups.find(g=>g.k===k);if(g)g.n++;else groups.push({k,n:1,items:q.items})});
+    const rows=groups.map(g=>[g.n*c,'2×4',g.items.map(i=>[i.len,f(i.len)+'  '+i.name,'now'])]);rows.push([1,'2×4 spare',[[96,'spare, keep for fixes','spare']]],[b.b26,'2×6 blocks',[...Array(Math.min(b.nC*c,7))].map(()=>[12,'12','now'])]);
+    if(b.b12)rows.push([b.b12,'1×2 cleats',[[96,'shelf cleats: cut to fit','later']]],[b.b13,'1×3 rails',[[96,'shelf front rails: cut to fit','later']]]);
+    pageLumber(rows,4*c+' rails at '+f(FL)+'   ·   '+2*b.n*c+' crossmembers at '+f(b.cross)+'   ·   '+b.legX.length*2*c+' legs at '+f(PHt)+'   ·   '+b.nC*c+' blocks at 12');
+    const ew=Math.min(FD,PHt),eh=Math.max(FD,PHt),end=b.endsFit?[[FL,0,ew,eh,'end']]:[],sh=[['TOP','Cut to size',[[0,0,L,D,f(L)+' × '+f(D)]],1],['BASE'+(end.length?' + END':''),'Cut to size',[[0,0,FL,FD,f(FL)+' × '+f(FD)]].concat(end),1],['DECK'+(end.length?' + END':''),'Cut to size',[[0,0,FL,FD,f(FL)+' × '+f(FD)]].concat(end),1],['SPINE'+(b.nSh&&48-PHt>=b.sd?' + SHELF':''),'Rip to height',[[0,0,FL-1.5,PHt,f(FL-1.5)+' × '+f(PHt)]].concat(b.nSh&&48-PHt>=b.sd?[[0,PHt,FL-1.5,b.sd,'shelf ≈ '+f(FL-1.5)+' × '+f(b.sd)]]:[]),1]];
+    if(!b.endsFit)sh.push(['END PANELS','Cut to size',[[0,0,ew,eh,f(FD)+' × '+f(PHt)],[ew,0,ew,eh,f(FD)+' × '+f(PHt)]],1]);sh.push(['WORK SKIN','¼ hardboard',[[0,0,L,D,f(L)+' × '+f(D)]],1]);
+    pagePly(sh,sh.length+' sheets'+per+(c>1?', '+c+' tables':'')+'. One is ¼ hardboard. End panels are '+f(FD)+' × '+f(PHt)+'.'+(b.nSh>1?' The second shelf comes from an offcut.':''));
+    const steps=[];
+    steps.push(['Build two frames','Flat on the floor. Rails on edge, crossmembers between.'+(c>1?' Two per table.':''),[[4,'rails, '+f(FL)],[2*b.n,'crossmembers, '+f(b.cross)],[8*b.n,'structural screws, 3 in']],['Stand two rails on edge, '+f(b.cross)+' apart.','Crossmembers between them: one flush at each end, then centred on '+list(cC)+'.','Clamp, predrill, two screws through the rail into each end.'],['Both diagonals match (about '+f(b.diag)+').'],()=>{
+      const s=Math.min(4.6,410/FL,150/FD),v=V(82,416-FD*s,s);v.R(0,0,FL,1.5,'new');v.R(0,FD-1.5,FL,1.5,'new');b.crossX.forEach(x=>v.R(x,1.5,1.5,b.cross,'new'));ln(v.x(1.5),v.y(1.5),v.x(FL-1.5),v.y(FD-1.5),ACC,.7,[4,3]);ln(v.x(1.5),v.y(FD-1.5),v.x(FL-1.5),v.y(1.5),ACC,.7,[4,3]);
+      hdim(v.x(0),v.x(FL),v.y(FD)+16,f(FL));vdim(v.x(0)-16,v.y(0),v.y(FD),f(FD));vdim(v.x(FL)+14,v.y(1.5),v.y(FD-1.5),f(b.cross));label(v.x(0),v.y(FD)+34,'Top view');cC.forEach(q=>{ln(v.x(q),v.y(0)-3,v.x(q),v.y(0)-14,INK,.6);tx(v.x(q),v.y(0)-25,f(q),{b:1,s:9,a:'c'})});
+      tx(v.x(FL/2),v.y(0)-42,'centre marks from one end. Diagonals match, about '+f(b.diag)+'.',{s:8,c:MID,a:'c'});joint(82,80);tx(300,140,'× 2',{b:1,s:44,c:ACC});tx(300,118,'Two identical frames'+per+'.',{b:1,s:10});para(300,102,210,'One is the base, one carries the top. The frame is 3 in smaller than the top, so the top overhangs 1½ all round for clamps.',{c:MID,lead:12.5})}]);
+    steps.push(['Wheels on the base','Do it now, while the frame is light enough to flip.',[[b.nC,'caster blocks, 2×6 × 12'],[1,'base, '+f(FL)+' × '+f(FD)],[b.nC,'casters'],[b.nC*4,'bolt sets'],[b.nC*3,'structural screws, 3 in']],['One frame on the floor. Drop a block into each corner'+(b.six?' and one each side of the middle':'')+'. Screw through the rail.','Flip. Glue and screw the base on, flush all round, 1⅝ screws every 6 in.','Mark caster holes, drill through base and block, bolt up.','Flip onto its wheels and lock them.'],['Every locknut is tight.','All '+b.nC+' wheels lock.'],()=>{
+      const s=Math.min(4.4,380/FL,140/FD),blk=[];b.cx.forEach(x=>b.cz.forEach(z=>blk.push([x-o-6,z-o-2.75])));let v=V(88,446-FD*s,s);tx(88,462,'A',{b:1,s:14,c:ACC});tx(104,463,'Frame on the floor. Blocks in.',{b:1,s:9.5});v.R(0,0,FL,1.5,'done');v.R(0,FD-1.5,FL,1.5,'done');b.crossX.forEach(x=>v.R(x,1.5,1.5,b.cross,'done'));blk.forEach(q=>v.R(q[0],q[1],12,5.5,'new'));
+      callout(v.x(blk[0][0]+8),v.y(blk[0][1]+2.7),v.x(FL*.3),v.y(FD/2),'2×6 block, 12 long, tight to the rail');const top=v.y(0)-36;tx(88,top,'B',{b:1,s:14,c:ACC});tx(104,top+1,'Flipped over. Base on, casters bolted.',{b:1,s:9.5});v=V(88,top-14-FD*s,s);v.R(0,0,FL,FD,'new');
+      blk.forEach(q=>{rc(v.x(q[0]),v.y(q[1]),12*s,5.5*s,{st:ACC,lw:.6,dash:[2,2]});v.R(q[0]+3.75,q[1]+.5,4.5,4.5,'steel');[.7,3.8].forEach(a=>[.7,3.8].forEach(k=>circ(v.x(q[0]+3.75+a),v.y(q[1]+.5+k),1.2,WHITE)))});hdim(v.x(0),v.x(FL),v.y(0)-14,'base '+f(FL)+' × '+f(FD));tx(v.x(FL/2),v.y(FD/2)+3,'bolt, plate, base, block, washer + locknut',{b:1,s:8.5,a:'c'})}]);
+    const es=Math.min(350/L,270/H);
+    steps.push(['Deck, ends and legs','Wheels locked. Work on the rolling base.',[[1,'deck, '+f(FL)+' × '+f(FD)],[2,'end panels, '+f(FD)+' × '+f(PHt)],[b.legX.length*2,'legs, '+f(PHt)],[b.legX.length*2*2,'corner braces, 1½ in']],['Glue and screw the deck onto the base frame. It is the lower shelf and the footrest.','Stand a leg in each corner, wide face along the long side.'+(b.six?' Add a leg each side at the middle.':'')+' One brace at the foot of each.','Stand an end panel outside each pair of corner legs. Glue and screw it to the legs and down into the frame.'],['Ends are square to the deck.','Legs are plumb.'],()=>{
+      const v=V(70,116,es);belev(v,3);label(70,466,'Side view');vdim(v.x(L)+14,v.y(b.yp),v.y(b.yt),f(PHt));callout(v.x(o+T/2),v.y(b.yp+PHt*.8),v.x(o+9),v.y(b.yp+PHt*.8),'end panel');callout(v.x(b.legX[0]+.75),v.y(b.yp+PHt*.5),v.x(o+9),v.y(b.yp+PHt*.5),'leg');callout(v.x(L*.6),v.y(b.yd+.4),v.x(L*.4),v.y(-8),'deck '+f(FL)+' × '+f(FD));
+      const e=V(450,300,Math.min(2.4,76/D,140/H));label(450,450,'End view');e.R(o,b.y0,FD,T,'done');e.R(o,b.yb,FD,3.5,'done');e.R(o,b.yd,FD,T,'new');e.R(o,b.yp,FD,PHt,'new');hdim(e.x(o),e.x(o+FD),e.y(b.yt)+12,f(FD))}]);
+    steps.push(['Spine and top frame','The centre panel keeps the table from racking.',[[1,'spine, '+f(FL-1.5)+' × '+f(PHt)],[1,'top frame'],[b.legX.length*2*2,'corner braces, 1½ in'],[30,'flat-head screws, 1⅝']],['Stand the spine on the centre line of the deck, between the end panels. Glue and screw through the ends into it, and up through the deck.','Lift the second frame onto the legs and panels. Brace the top of each leg to it.','Screw down through the frame crossmembers into the top edge of the spine.'],['Frame sits flat on all legs.','Push the top end to end: no rock.'],()=>{
+      const v=V(74,116,es);belev(v,4);label(74,466,'Side view');const w=tw('spine, full length',{b:1,s:9})+12;rc(v.x(L/2)-w/2,v.y(b.yp+PHt/2)-8,w,16,{f:WHITE});tx(v.x(L/2),v.y(b.yp+PHt/2)-3,'spine, full length',{b:1,s:9,a:'c'});callout(v.x(L*.7),v.y(b.yt+1.7),v.x(L*.55),v.y(b.yt+16),'top frame, same as the base frame');vdim(v.x(L)+14,v.y(0),v.y(b.yt+3.5),f(b.yt+3.5)+' to frame top')}]);
+    if(b.nSh)steps.push(['Shelves',b.nSh>1?'One each side of the spine.':'One on the back side. The stool side stays open.',[[b.nSh,'shelves, about '+f(FL-1.5)+' × '+f(b.sd)],[b.nSh,'1×2 spine cleats, '+f(FL-1.5)],[b.nSh,'1×3 front rails, cut to fit'],[b.nSh*14,'wood screws, 1¼']],['Screw a 1×2 cleat along the spine, top edge '+f(b.ys-b.yp)+' above the deck.','Fit a 1×3 rail between the legs at the same height, on edge.','Measure, cut the shelf, and screw it down to cleat and rail.'],['Shelf is level.',f(b.ys-b.yp)+' clear below, '+f(b.yt-b.ys-T)+' above.'],()=>{
+      const s=Math.min(6.5,300/H,300/D),v=V(90,110,s);bsec(v,5);label(90,466,'End view, panel off');vdim(v.x(D)+18,v.y(b.yp),v.y(b.ys),f(b.ys-b.yp));vdim(v.x(D)+18,v.y(b.ys+T),v.y(b.yt),f(b.yt-b.ys-T));hdim(v.x(D/2+T/2),v.x(o+FD),v.y(b.y0)-30,f(b.sd));
+      callout(v.x(D/2+T/2+.4),v.y(b.ys-.8),v.x(D)+70,v.y(b.ys-10),'1×2 cleat on the spine');callout(v.x(o+FD-.4),v.y(b.ys-1.5),v.x(D)+70,v.y(b.ys-24),'1×3 front rail');callout(v.x(D/2),v.y(b.yp+PHt*.85),v.x(D)+70,v.y(b.yt-6),'spine');if(b.nSh<2)tx(v.x(o+b.sd/2+1),v.y(b.yp+PHt*.5),'stool side',{b:1,s:9,c:ACC,a:'c'})}]);
+    steps.push(['Top and work skin','The skin takes the paint and the cuts. Swap it when it is worn.',[[1,'top, '+f(L)+' × '+f(D)],[1,'hardboard skin, '+f(L)+' × '+f(D)],[40,'flat-head screws, 1⅝'],[8,'wood screws, 1¼, for the skin']],['Centre the top on the frame, 1½ overhang all round. Glue and screw down into rails and crossmembers.','Countersink every screw so nothing stands proud.','Lay the hardboard on top. Fix it with eight short screws near the edges, no glue.'],['Top is flat: no screw heads to feel.','Overhang is even all round.'],()=>{
+      const v=V(70,116,Math.min(330/L,270/H));belev(v,6);label(70,466,'Side view');hdim(v.x(0),v.x(L),v.y(H)+14,f(L));vdim(v.x(0)-14,v.y(0),v.y(H),f(H)+' work height');callout(v.x(.75),v.y(b.ytop+.4),v.x(8),v.y(b.yt-12),'1½ overhang for clamps');callout(v.x(L*.6),v.y(H-.1),v.x(L*.45),v.y(H+30),'¼ hardboard skin, screwed not glued');csk(446,290)}]);
+    if(c>1)steps.push(['Join the tables','Roll together, lock, latch.',[[c,'finished tables'],[(c-1)*2,'draw latches'],[1,'level']],['Roll the tables together on a flat part of the floor and lock every wheel.','Check the tops are flush. Shim under a caster plate if one sits low.','Fit two draw latches across each joint, on the underside of the overhang.'],['Tops are flush across every joint.','Latched tables move as one.'],()=>{
+      const s=Math.min(360/b.vL,280/b.vD),v=V(90,430-b.vD*s,s);joined(v,1);label(90,466,'Top view, joined');hdim(v.x(0),v.x(b.vL),v.y(0)-16,f(b.vL));vdim(v.x(b.vL)+16,v.y(0),v.y(b.vD),f(b.vD));const u=b.units[1],isl=b.b.arr==='island';callout(v.x(isl?L*.8:u[0]),v.y(isl?u[1]:D*.8),v.x(isl?b.vL:u[0])+40,v.y(isl?u[1]:D)+(isl?0:44),'draw latch, two per joint');
+      tx(90,96,'Unlatch and roll them apart for '+(isl?'a '+f(L*c)+' long run or separate stations.':'separate stations or a '+f(D*c)+' deep island.'),{s:9,c:MID})}]);
+    steps.push(['Finish and test','Paint the base, leave the skin raw, then prove it.',[[1,'filler, sandpaper 120 / 220'],[1,'primer, then paint'],[1,'level']],['Fill screw holes on the panels. Sand, prime and paint the base and edges.','Leave the hardboard skin unfinished so it is cheap to replace.','Run the six tests, empty first, then loaded.'],['A fabricator has confirmed casters, joints and stability. No load rating is set until then.'],()=>{
+      if(snap){let w=250,hh=w/snap.asp;if(hh>190){hh=190;w=hh*snap.asp}doc.addImage(snap.d,'JPEG',58+(250-w)/2,PH-460+(190-hh)/2,w,hh)}label(330,462,'Six tests');['All wheels lock and hold.','Rolls straight, empty.','Top is flat end to end.','No rock when you lean on a corner.','Shelves hold a full bin without sagging.',c>1?'Latched tables stay flush.':'Stool tucks under the overhang.'].forEach((t,i)=>{check(330,429-i*30,13);tx(352,432-i*30,t,{b:1,s:10})});
+      ln(52,236,520,236,RULE,.8);label(60,218,'Using it');[['Heavy things low','Paint and tools on the deck, light bins on the shelves.'],['Lock to work','Every wheel locked before you lean, cut or clamp.'],['Swap the skin','When the hardboard is worn, unscrew it and cut a new one.'],['Never climb','It is a table, not a platform.']].forEach((a,i)=>{const x=60+(i%2)*232,yy=190-Math.floor(i/2)*56;tx(x,yy,a[0],{b:1,s:11,c:ACC});para(x,yy-14,205,a[1],{s:9,lead:12})})}]);
+    renderSteps(steps);
+  };
+  const cartPDF=()=>{
+    const q=m,cl=cartLists(q),PHc=q.PH,xd=q.xd,topW=q.open?xd+T:L;
+    const joint=(x0,y0)=>{label(x0,y0+100,'Joint, close up');const d=V(x0+10,y0,11);d.R(0,6,13,1.5,'new');d.R(5,0,1.5,6,'new');[5.4,6.1].forEach(x=>{ln(d.x(x),d.y(7.9),d.x(x),d.y(4.2),INK,1.3);ln(d.x(x)-2.5,d.y(7.9),d.x(x)+2.5,d.y(7.9),INK,1.3)});tx(d.x(.3),d.y(6.45),'rail on edge',{s:8});tx(d.x(7),d.y(2.5),'crossmember',{s:8});callout(d.x(6.1),d.y(8.1),d.x(9),d.y(9.3),'2 × 3 in screws, predrilled')};
+    const csk=(X,Y)=>{label(X,Y+104,'Every screw',ACC);rc(X,Y+22,78,44,{f:DONE,st:DONE_LN,lw:.6});rc(X,Y+66,78,24,{f:ACC_T,st:ACC,lw:1});doc.setFillColor(...INK);doc.triangle(X+29,PH-Y-87,X+49,PH-Y-87,X+39,PH-Y-76,'F');ln(X+39,Y+78,X+39,Y+34,INK,3);rc(X+29,Y+87,20,3,{f:WHITE,st:INK,lw:.5});tx(X+3,Y+70,'panel',{s:7});tx(X+3,Y+26,'edge of the next panel',{s:7,c:MID});para(X,Y+8,84,'Predrill and countersink. Plywood edges split without a pilot hole.',{b:1,s:8.5,lead:11.5})};
+    const celev=(v,st)=>{const S=p=>p===st?'new':'done';q.cx.forEach(x=>{v.R(x-2.5,q.ch-1.3,5,1.3,'steel');circ(v.x(x),v.y(q.p.wheel/2),q.p.wheel/2*v.s,INK);circ(v.x(x),v.y(q.p.wheel/2),.8*v.s,STEEL)});
+      v.R(0,q.y0,L,T,S(2));v.R(0,q.yb,L,3.5,S(1));if(st<3)return;v.R(0,q.yd,L,T,S(3));v.R(T,q.yp,L-2*T,PHc,S(3));v.R(0,q.yp,T,PHc,S(3));v.R(L-T,q.yp,T,PHc,S(3));
+      if(st>=4){v.R(xd,q.yp,T,PHc,S(4));q.shY.forEach(y=>{v.R(T,y,q.wA,T,S(4));v.R(T,y,q.wA,1.5,S(4))})}
+      if(st>=5){q.slotX.forEach(x=>v.R(x,q.yp,T,q.slotH,S(5)));if(q.open)v.R(xd+T,q.ytop-2.5,q.bay,2.5,S(5))}if(st>=6)v.R(0,q.ytop,topW,T,S(6))};
+    const csec=(v,st)=>{const S=p=>p===st?'new':'done';q.cz.forEach(z=>{v.R(z-2,q.ch-1.3,4,1.3,'steel');rc(v.x(z)-.8*v.s,v.y(0),1.6*v.s,q.p.wheel*v.s,{f:INK})});v.R(0,q.y0,D,T,'done');v.R(0,q.yb,1.5,3.5,'done');v.R(D-1.5,q.yb,1.5,3.5,'done');v.R(1.5,q.yb,D-3,3.5,'done');v.R(0,q.yd,D,T,'done');v.R(D-T,q.yp,T,PHc,'done');
+      q.shY.forEach(y=>{v.R(.75,y,q.sd,T,S(4));v.R(0,y,.75,1.5,S(4));v.R(.75,y-1.5,q.sd,1.5,'white')});if(st>=6)v.R(0,q.ytop,D,T,S(6))};
+    const boards=q.b24+q.b26+q.b12+q.b13,hasBay=q.nb>0||q.open,nSt=6+(hasBay?1:0);
+    cover('Rolling','supply cart',nSt,[[f(L)+' × '+f(D),'footprint'],[f(H),'top height'],[q.k+' shelves',f(q.wA)+' × '+f(q.sd)+' each'],[f(q.bay)+' bay',q.open?'open top for tall rolls':'for rolls and offcuts'],[String(q.sheets),'plywood sheets'],[String(boards),'boards']],'PAINT AND BRUSH SHELVES  ·  ROLL BAY  ·  ROLLS AND LOCKS');
+    base('Overview');title('What you are building','Shelves for paint and brushes on one side, a bay for rolls and offcuts on the other.');rc(36,48,720,436,{f:WHITE,r:8});
+    label(60,466,'Front view');s=Math.min(360/L,330/(H+18));v=V(90,84,s);celev(v,6);if(q.open)for(let j=0;j<Math.min(q.nb+1,3);j++){const rx=xd+T+(j+.5)*q.bay/(q.nb+1);rc(v.x(rx-1.75),v.y(q.yp),3.5*s,(PHc+14)*s,{f:SOFT,st:DONE_LN,lw:.6})}
+    hdim(v.x(0),v.x(L),v.y(0)-16,f(L));vdim(v.x(0)-16,v.y(0),v.y(H),f(H));hdim(v.x(T),v.x(xd),v.y(H)+26,'shelves '+f(q.wA));hdim(v.x(xd+T),v.x(L-T),v.y(H)+26,'bay '+f(q.bay));
+    label(520,466,'Side view, end panel off');s=Math.min(5,330/(H+18),170/D);v=V(560,84,s);csec(v,6);hdim(v.x(0),v.x(D),v.y(0)-16,f(D));vdim(v.x(D)+16,v.y(q.shY[0]+T),v.y(q.k>1?q.shY[1]:q.ytop),f(q.gap));
+    pageWood(cl.woodT);pageHw(cl.hwT);
+    const rows=q.bins.map(g=>[1,'2×4',g.items.map(i=>[i.len,f(i.len)+'  '+i.name,'now'])]);rows.push([1,'2×6 blocks',[...Array(4)].map(()=>[12,'12','now'])],[q.b12,'1×2',[[96,'shelf cleats and front lips: cut to fit','later']]]);if(q.b13)rows.push([1,'1×3',[[q.bay,f(q.bay)+'  BAY RAIL','later']]]);
+    pageLumber(rows,'2 rails at '+f(L)+'   ·   '+q.n+' crossmembers at '+f(q.cross)+'   ·   4 blocks at 12');
+    base('Cut  2 / 2');title('Cut list: plywood',q.sheets+' sheets. One way to lay the parts out. Cut the big panels first; measure shelves and dividers against the built box.');
+    {const ns=q.sheetsPk.length,cols=ns>4?3:2,rws=Math.ceil(ns/cols),cw=(720-(cols-1)*12)/cols,chh=(436-(rws-1)*12)/rws,sc=Math.min((cw-28)/96,(chh-46)/48);
+    q.sheetsPk.forEach((sh,i)=>{const x=36+(i%cols)*(cw+12),yy=484-chh-Math.floor(i/cols)*(chh+12);rc(x,yy,cw,chh,{f:WHITE,r:7});tx(x+14,yy+chh-24,'SHEET '+(i+1),{b:1,s:11,c:ACC});tx(x+cw-14,yy+chh-24,sh.items.length+' parts',{s:8.5,c:MID,a:'r'});
+      const pv=V(x+14,yy+12,sc);rc(pv.x(0),pv.y(0),96*sc,48*sc,{f:SOFT,st:RULE,lw:.8});sh.items.forEach(p=>{pv.R(p[0],p[1],p[2],p[3],'new');const cx=pv.x(p[0]+p[2]/2),cy=pv.y(p[1]+p[3]/2),d=f(p[2])+' × '+f(p[3]);
+        if(p[2]*sc>tw(d,{s:7.5})+6&&p[3]*sc>24){tx(cx,cy+2,p[4].toUpperCase(),{b:1,s:8,a:'c'});tx(cx,cy-8,d,{s:7.5,a:'c'})}else if(p[3]*sc>tw(d,{s:7})+6&&p[2]*sc>20){tx(cx-1,cy,p[4],{b:1,s:7.5,a:'c',rot:1});tx(cx+8,cy,d,{s:7,a:'c',rot:1})}else tx(cx,cy-3,p[4],{b:1,s:7,a:'c'})})})}
+    const steps=[],es=Math.min(350/L,300/(H+6));
+    steps.push(['Build the base frame','Flat on the floor. Rails on edge, crossmembers between.',[[2,'rails, '+f(L)],[q.n,'crossmembers, '+f(q.cross)],[4*q.n,'structural screws, 3 in']],['Stand two rails on edge, '+f(q.cross)+' apart.','Crossmembers between them: one flush at each end, the rest evenly spaced.','Clamp, predrill, two screws through the rail into each end.'],['Both diagonals match (about '+f(q.diag)+').'],()=>{
+      const s=Math.min(6,400/L,150/D),v=V(82,416-D*s,s);v.R(0,0,L,1.5,'new');v.R(0,D-1.5,L,1.5,'new');q.crossX.forEach(x=>v.R(x,1.5,1.5,q.cross,'new'));ln(v.x(1.5),v.y(1.5),v.x(L-1.5),v.y(D-1.5),ACC,.7,[4,3]);ln(v.x(1.5),v.y(D-1.5),v.x(L-1.5),v.y(1.5),ACC,.7,[4,3]);
+      hdim(v.x(0),v.x(L),v.y(D)+16,f(L));vdim(v.x(0)-16,v.y(0),v.y(D),f(D));vdim(v.x(L)+14,v.y(1.5),v.y(D-1.5),f(q.cross));label(v.x(0),v.y(D)+34,'Top view');tx(v.x(L/2),v.y(0)-18,'Diagonals match, about '+f(q.diag)+'.',{s:8,c:MID,a:'c'});joint(82,80);
+      tx(300,140,'× 1',{b:1,s:44,c:ACC});tx(300,118,'One frame carries the whole cart.',{b:1,s:10});para(300,102,210,'Everything above it is a plywood box, glued and screwed, standing on this frame.',{c:MID,lead:12.5})}]);
+    steps.push(['Wheels on the base','Do it now, while the frame is light enough to flip.',[[4,'caster blocks, 2×6 × 12'],[1,'base, '+f(L)+' × '+f(D)],[4,'casters'],[16,'bolt sets'],[12,'structural screws, 3 in']],['Frame on the floor. Drop a block into each corner. Screw through the rail.','Flip. Glue and screw the base on, flush all round, 1⅝ screws every 6 in.','Mark caster holes, drill through base and block, bolt up.','Flip onto its wheels and lock them.'],['Every locknut is tight.','All 4 wheels lock.'],()=>{
+      const s=Math.min(6,380/L,140/D),blk=[];q.cx.forEach(x=>q.cz.forEach(z=>blk.push([x-6,z-2.75])));let v=V(88,446-D*s,s);tx(88,462,'A',{b:1,s:14,c:ACC});tx(104,463,'Frame on the floor. Blocks in.',{b:1,s:9.5});v.R(0,0,L,1.5,'done');v.R(0,D-1.5,L,1.5,'done');q.crossX.forEach(x=>v.R(x,1.5,1.5,q.cross,'done'));blk.forEach(b=>v.R(b[0],b[1],12,5.5,'new'));
+      const top=v.y(0)-36;tx(88,top,'B',{b:1,s:14,c:ACC});tx(104,top+1,'Flipped over. Base on, casters bolted.',{b:1,s:9.5});v=V(88,top-14-D*s,s);v.R(0,0,L,D,'new');blk.forEach(b=>{rc(v.x(b[0]),v.y(b[1]),12*s,5.5*s,{st:ACC,lw:.6,dash:[2,2]});v.R(b[0]+3.75,b[1]+.5,4.5,4.5,'steel');[.7,3.8].forEach(a=>[.7,3.8].forEach(k=>circ(v.x(b[0]+3.75+a),v.y(b[1]+.5+k),1.2,WHITE)))});hdim(v.x(0),v.x(L),v.y(0)-14,'base '+f(L)+' × '+f(D))}]);
+    steps.push(['Deck, ends and back','Wheels locked. The back panel is what keeps the cart square.',[[1,'deck, '+f(L)+' × '+f(D)],[2,'end panels, '+f(D)+' × '+f(PHc)],[1,'back, '+f(L-1.5)+' × '+f(PHc)],[6,'corner braces, 1½ in'],[60,'flat-head screws, 1⅝']],['Glue and screw the deck onto the frame.','Stand the back panel on the rear edge of the deck. Brace it to the deck.','Stand an end panel at each end, covering the edge of the back. Glue, predrill, and screw through the ends into the back.'],['Box is square: diagonals of the front opening match.'],()=>{
+      const v=V(74,100,es);celev(v,3);label(74,466,'Front view');vdim(v.x(L)+14,v.y(q.yp),v.y(q.ytop),f(PHc));const w=tw('back panel',{b:1,s:9})+12;rc(v.x(L/2)-w/2,v.y(q.yp+PHc/2)-8,w,16,{f:WHITE});tx(v.x(L/2),v.y(q.yp+PHc/2)-3,'back panel',{b:1,s:9,a:'c'});callout(v.x(T/2),v.y(q.yp+PHc*.8),v.x(8),v.y(q.ytop+14),'end panel');callout(v.x(L*.6),v.y(q.yd+.4),v.x(L*.4),v.y(-8),'deck '+f(L)+' × '+f(D));csk(446,290)}]);
+    steps.push(['Divider and shelves','Shallow shelves keep tubes and brushes one layer deep.',[[1,'divider, '+f(D-.75)+' × '+f(PHc)],[q.k,'shelves, about '+f(q.wA)+' × '+f(q.sd)],[2*q.k,'1×2 cleats, '+f(q.sd)],[q.k,'1×2 front lips, '+f(q.wA)],[q.k*12,'wood screws, 1¼']],['Stand the divider '+f(q.bay)+' in from the right end. Screw through the back and up through the deck.','Mark shelf heights on the end panel and the divider, '+f(q.gap)+' apart. Screw a cleat under each mark.','Measure, cut and drop in each shelf. Screw a 1×2 lip along its front edge so nothing rolls off.'],['Shelves are level.',f(q.gap)+' clear between shelves.'],()=>{
+      const v=V(66,100,Math.min(300/L,300/(H+6)));celev(v,4);label(66,466,'Front view');hdim(v.x(T),v.x(xd),v.y(q.ytop)+14,f(q.wA));hdim(v.x(xd+T),v.x(L-T),v.y(q.ytop)+14,f(q.bay));callout(v.x(xd+T/2),v.y(q.yp+PHc*.5),v.x(xd+4),v.y(-8),'divider');
+      const e=V(410,130,Math.min(4.6,100/D,300/(H+6)));label(410,466,'Side view');csec(e,4);callout(e.x(.4),e.y(q.shY[q.k-1]+1),e.x(2),e.y(q.ytop+16),'front lip');callout(e.x(D*.6),e.y(q.shY[0]-.8),e.x(D*.2),e.y(q.y0-22),'cleat under each shelf end')}]);
+    if(hasBay)steps.push(['Roll bay','For canvas rolls standing up and wood offcuts on edge.',(q.nb?[[q.nb,'bay dividers, '+f(D-.75)+' × '+f(q.slotH)]]:[]).concat(q.open?[[1,'1×3 front rail, '+f(q.bay)]]:[]).concat([[20,'flat-head screws, 1⅝']]),(q.nb?['Space the dividers evenly across the bay. Screw up through the deck and in through the back.']:[]).concat(q.open?['Screw the 1×3 rail across the top front of the bay. It stops rolls tipping out and gives you something to strap to.']:[]).concat(['Line the bay floor with felt or a carpet offcut.']),['Dividers are plumb.','A roll stands without leaning out.'],()=>{
+      const v=V(74,100,es);celev(v,5);label(74,466,'Front view');if(q.open){const rx=xd+T+.5*q.bay/(q.nb+1);rc(v.x(rx-1.75),v.y(q.yp),3.5*es,(PHc+12)*es,{f:SOFT,st:DONE_LN,lw:.6,dash:[3,2]});callout(v.x(rx),v.y(q.ytop+8),v.x(L*.45),v.y(q.ytop+16),'tall rolls stand above the cart','r');callout(v.x(L-T-2),v.y(q.ytop-1.2),v.x(L+2),v.y(q.ytop+12),'front rail')}
+      if(q.nb)callout(v.x(q.slotX[0]+.4),v.y(q.yp+q.slotH*.6),v.x(xd-4),v.y(-8),'bay divider, '+f(q.slotH)+' tall','r')}]);
+    steps.push(['Top','A flat top at table height.',[[1,'top, '+f(topW)+' × '+f(D)],[20,'flat-head screws, 1⅝']],['Glue and screw the top down into the ends, back and divider.'+(q.open?' It covers the shelf side only.':''),'Countersink every screw. Fill and sand flush.'],['Top is flat and does not rock.','No screw heads to feel.'],()=>{
+      const v=V(74,100,es);celev(v,6);label(74,466,'Front view');hdim(v.x(0),v.x(topW),v.y(H)+14,'top '+f(topW));vdim(v.x(0)-14,v.y(0),v.y(H),f(H));csk(446,290)}]);
+    steps.push(['Finish and test','Paint it, load it, roll it.',[[1,'filler, sandpaper 120 / 220'],[1,'primer, then paint'],[1,'felt, strap or bungee']],['Fill screw holes. Sand, prime and paint. Let it cure before loading.','Load paint on the lowest shelves and rolls in the bay.','Run the six tests, empty first, then loaded.'],['A fabricator has confirmed casters, joints and tip stability. No load rating is set until then.'],()=>{
+      if(snap){let w=250,hh=w/snap.asp;if(hh>190){hh=190;w=hh*snap.asp}doc.addImage(snap.d,'JPEG',58+(250-w)/2,PH-460+(190-hh)/2,w,hh)}label(330,462,'Six tests');['All 4 wheels lock and hold.','Rolls straight, empty.','Shelves hold a full load without sagging.','Nothing rolls off a shelf when it moves.','Rolls stay in the bay over a threshold.','Push at the top: no rock, no lean.'].forEach((t,i)=>{check(330,429-i*30,13);tx(352,432-i*30,t,{b:1,s:10})});
+      ln(52,236,520,236,RULE,.8);label(60,218,'Using it');[['Heavy things low','Gallons of paint and gesso on the deck and bottom shelf.'],['Strap the rolls','Tall rolls are top-heavy. Strap them before you move.'],['Dock it','Park it against the work table, wheels locked.'],['Never climb','Do not stand on it or pull yourself up by it.']].forEach((a,i)=>{const x=60+(i%2)*232,yy=190-Math.floor(i/2)*56;tx(x,yy,a[0],{b:1,s:11,c:ACC});para(x,yy-14,205,a[1],{s:9,lead:12})})}]);
+    renderSteps(steps);
+  };
+  if(m.kind==='bench'){benchPDF();return doc}
+  if(m.kind==='cart'){cartPDF();return doc}
+  const boards=m.b24+m.b26+m.b22+m.b12+m.b13;
+  cover('Moveable','wall storage',6+(m.shelf?1:0)+(m.nd?1:0),[[f(L)+' × '+f(D),'footprint'],[f(m.total),'tall on wheels'],[String(m.sheets),'plywood sheets'],[String(boards),'boards'],[m.fitH+' × '+m.fitL,'largest canvas'],['≈ '+m.weight+' lb','empty']],'TWO PAINTING WALLS  ·  STORAGE INSIDE  ·  ROLLS AND LOCKS');
+  // 2 overview
+  base('Overview');title('What you are building','Top view, end view, and the room it needs.');rc(36,48,720,436,{f:WHITE,r:8});
+  s=Math.min(430/L,150/D);v=V(84,440-D*s,s);label(60,466,'Top view, lid off');plan(v);hdim(v.x(0),v.x(L),v.y(D)+12,f(L));
+  s=Math.min(2.45,160/(m.clearH+9.25),100/D);label(560,466,'End view');section(V(588,300,s),1);
+  ln(52,262,740,262,RULE,.8);label(60,244,'Room check');
+  const sw=m.nd?D:0,tot=m.fitL+L+1.5+sw;s=Math.min(1.55,340/tot);v=V(84,170-D*s/2-20,s);
+  rc(v.x(0),v.y(0),m.fitL*s,D*s,{f:SOFT,st:DONE_LN,lw:.6,dash:[3,3]});v.R(m.fitL,0,L+1.5,D,'done');tx(v.x(m.fitL+L/2),v.y(D/2)-3,'WALL STORAGE',{b:1,s:8,c:MID,a:'c',cs:1.2});
+  v.R(m.fitL*.35,D*.2,m.fitL*.85,1.6,'new');tx(v.x(m.fitL*.5),v.y(D*.2)+9,'longest canvas sliding out',{s:8.5,c:ACC,a:'c'});
+  hdim(v.x(0),v.x(m.fitL),v.y(D)+14,m.fitL+' clear');hdim(v.x(m.fitL),v.x(m.fitL+L+1.5),v.y(D)+14,f(L+(m.nd?m.nd*.75:0)));
+  if(m.nd){rc(v.x(m.fitL+L+1.5),v.y(0),D*s,D*s,{st:DONE_LN,lw:.6,dash:[3,3]});ln(v.x(m.fitL+L+1.5),v.y(0),v.x(m.fitL+L+1.5+D),v.y(0),INK,1.4);hdim(v.x(m.fitL+L+1.5),v.x(tot),v.y(D)+14,f(D)+' swing')}
+  y=222;[[f(m.total),'tall on wheels'],['≈ '+m.weight+' lb','empty. Plan for delivery and two helpers.'],[f(D)+' deep',D>34?'will not pass a standard 36 in doorway. Build it in its room.':'passes a standard 36 in door with about '+f((34-D)/2)+' to spare each side.']].forEach(a=>{tx(480,y,a[0],{b:1,s:18,c:ACC});y=para(480,y-15,250,a[1],{lead:12.5})-16});
+
+  const wood=[[m.b24,'2 × 4 × 96','Must be a true 96 long. Not "precut studs" (92⅝).','Frames, studs, blocking, 1 spare',[1.5,3.5]],[m.sheets,'¾ plywood 48 × 96','Paint-grade, flat. Confirm real thickness.','Walls, caps, floor'+(m.nd?', doors':'')+(m.shelf?', shelf':''),null],[m.b26,'2 × 6 × 96','Wide enough for the caster plates.',m.nC+' caster blocks',[1.5,5.5]]];
+  if(m.b22)wood.push([m.b22,'2 × 2 × 96','Actual 1½ square.','Shelf posts',[1.5,1.5]]);if(m.b12)wood.push([m.b12,'1 × 2 × 96','Actual ¾ × 1½.','Shelf cleats and rails',[.75,1.5]]);if(m.b13)wood.push([m.b13,'1 × 3 × 96','Actual ¾ × 2½. Straight ones.','Door stiffeners (and temporary braces)',[.75,2.5]]);
+  pageWood(wood);
+  const h=m.hw,hw=[[h.casters,'Total-lock swivel casters',m.p.wheel+' in wheel. Rated '+Math.max(150,Math.ceil(m.weight/2/50)*50)+' lb or more each.','caster'],[h.bolts,'Bolts + washers + locknuts','Match the caster holes. 3 to 3½ long.','bolt'],[h.s3,'Structural screws, 3 in','Frames and caster blocks.','s3'],[h.s5,'Structural screws, 5 in','Top rail down into studs.','s5'],[h.s158,'Flat-head wood screws, 1⅝','Countersunk heads, so walls finish flat. All plywood to framing.','s1']];
+  if(h.s114)hw.push([h.s114,'Flat-head wood screws, 1¼','Door stiffeners and cleats. Longer ones pierce the door face.','s0']);
+  hw.push([h.br15,'Corner braces, 1½ in','Stud bases. With screws.','brace'],[h.br2,'Heavy corner braces, 2 in','Corners of both end openings.','brace']);if(h.ang)hw.push([h.ang,'Small angles','Shelf posts, top and bottom.','brace']);
+  if(h.hinge)hw.push([h.hinge,'Continuous hinges, '+Math.ceil(H/12)*12+' in','Trim to '+f(H)+'. Rated for the door weight.','hinge'],[h.latch+' + '+h.latch,'Push latches + positive catches','The catch keeps doors shut while rolling.','latch']);
+  hw.push(['1 set','Glue, filler, primer, paint','Paint 1 to 2 gal. Sandpaper 120 / 220, felt, straps.','can']);
+  pageHw(hw);
+  const groups=[];m.bins.forEach(b=>{const k=b.items.map(i=>i.name+i.len).join('|');const g=groups.find(g=>g.k===k);if(g)g.n++;else groups.push({k,n:1,items:b.items})});
+  const rows=groups.map(g=>[g.n,'2×4',g.items.map(i=>[i.len,(i.name==='BLOCK'?'≈ ':'')+f(i.len)+'  '+i.name,i.name==='BLOCK'?'later':'now'])]);
+  rows.push([1,'2×4 spare',[[96,'spare, keep for fixes','spare']]]);rows.push([m.b26,'2×6 blocks',[...Array(Math.min(m.nC,7))].map(()=>[12,'12','now'])]);
+  if(m.shelf){rows.push([3,'2×2 posts',[[m.clearH,'≈ '+f(m.clearH)+'  POST, measure after the floor is in','later']]]);rows.push([m.b12,'1×2 cleats',[[96,'cleats, rear stop, side rails: cut to fit','later']]])}
+  if(m.b13)rows.push([m.b13,'1×3 stiffeners',[[96,'door stiffeners: cut to fit. Use two as temporary braces first','later']]]);
+  pageLumber(rows,'4 rails at '+f(L)+'   ·   '+2*m.n+' studs at '+f(m.stud)+'   ·   '+2*m.crossX.length+' crossmembers at '+f(m.cross)+'   ·   '+m.nC+' blocks at 12');
+  const sh=[],cutL=L<96;
+  if(m.stripH){for(let i=0;i<2;i++)sh.push(['WALL',cutL?'One cut':'No cuts',[[0,0,L,48,f(L)+' × 48']],1]);if(m.stripH<=23.9)sh.push(['WALL STRIPS','Two rips',[[0,0,L,m.stripH,f(L)+' × '+f(m.stripH)],[0,m.stripH,L,m.stripH,f(L)+' × '+f(m.stripH)]],1]);else for(let i=0;i<2;i++)sh.push(['WALL STRIP','One rip',[[0,0,L,m.stripH,f(L)+' × '+f(m.stripH)]],1])}
+  else if(m.Hf<=23.9)sh.push(['WALLS','Two rips',[[0,0,L,m.Hf,f(L)+' × '+f(m.Hf)],[0,m.Hf,L,m.Hf,f(L)+' × '+f(m.Hf)]],1]);else for(let i=0;i<2;i++)sh.push(['WALL',m.Hf<48||cutL?'Cut to size':'No cuts',[[0,0,L,m.Hf,f(L)+' × '+f(m.Hf)]],1]);
+  sh.push(['BOTTOM CAP','One rip',[[0,0,L,D,f(L)+' × '+f(D)]],1],['TOP CAP','One rip',[[0,0,L,D,f(L)+' × '+f(D)]],1]);
+  const shelfP=[H,0,Math.min(96-H,m.sL),Math.min(D,48,m.sW),'shelf'];
+  for(let i=0;i<m.nd;i++){const p=[[0,0,H,D,'door ≈ '+f(H)+' × '+f(D)]];if(!i&&m.onDoor)p.push([H,0,96-H,Math.min(48,m.sL),'shelf']);sh.push([i?'DOOR B':'DOOR A'+(p.length>1?' + SHELF':''),'Measure first',p,0])}
+  sh.push(['FLOOR','Measure first',[[0,0,L,m.cross,'≈ '+f(L)+' × '+f(m.cross)]],0]);if(m.shelfSheet)sh.push(['SHELF','Cut to size',[[0,0,m.sL,m.sW,f(m.sL)+' × '+f(m.sW)]],1]);
+  pagePly(sh,sh.length+' sheets. Have the store make the long rips.'+(m.shelf&&!m.onDoor&&!m.shelfSheet?' The shelf comes from an offcut.':'')+' Cut "measure first" sheets after the frame is up.');
+  // steps
+  const steps=[];
+  steps.push(['Build two frames','Flat on the floor. Rails on edge, crossmembers between.',[[4,'rails, '+f(L)],[2*m.crossX.length,'crossmembers, '+f(m.cross)],[8*m.crossX.length,'structural screws, 3 in']],
+    ['Stand two rails on edge, '+f(m.cross)+' apart.','Crossmembers between them: one flush at each end'+(m.shelf?', a second tight against the Door A end':'')+', then centred on '+list(crossC)+'.','Clamp, predrill, two screws through the rail into each end.'],['Both diagonals match (about '+f(m.diag)+').','DOOR A is written on the same end of both frames.'],()=>{
+    const s=Math.min(4.2,410/L,150/m.Wf),v=V(82,416-m.Wf*s,s);v.R(0,0,L,1.5,'new');v.R(0,m.Wf-1.5,L,1.5,'new');m.crossX.forEach(x=>v.R(x,1.5,1.5,m.cross,'new'));
+    ln(v.x(1.5),v.y(1.5),v.x(L-1.5),v.y(m.Wf-1.5),ACC,.7,[4,3]);ln(v.x(1.5),v.y(m.Wf-1.5),v.x(L-1.5),v.y(1.5),ACC,.7,[4,3]);
+    hdim(v.x(0),v.x(L),v.y(m.Wf)+16,f(L));vdim(v.x(0)-16,v.y(0),v.y(m.Wf),f(m.Wf));vdim(v.x(L)+14,v.y(1.5),v.y(m.Wf-1.5),f(m.cross));label(v.x(0),v.y(m.Wf)+34,'Top view');
+    crossC.forEach(c=>{ln(v.x(c),v.y(0)-3,v.x(c),v.y(0)-14,INK,.6);tx(v.x(c),v.y(0)-25,f(c),{b:1,s:9,a:'c'})});
+    if(m.shelf){ln(v.x(1.5),v.y(0)-3,v.x(1.5),v.y(0)-34,ACC,.6);tx(v.x(1.5)+4,v.y(0)-40,'DOOR A: double',{b:1,s:8.5,c:ACC})}
+    tx(v.x(L/2),v.y(0)-54,'centre marks, measured from the Door A end. Diagonals match, about '+f(m.diag)+'.',{s:8,c:MID,a:'c'});
+    label(82,180,'Joint, close up');const d=V(92,80,11);d.R(0,6,13,1.5,'new');d.R(5,0,1.5,6,'new');[5.4,6.1].forEach(x=>{ln(d.x(x),d.y(7.9),d.x(x),d.y(4.2),INK,1.3);ln(d.x(x)-2.5,d.y(7.9),d.x(x)+2.5,d.y(7.9),INK,1.3)});
+    tx(d.x(.3),d.y(6.45),'rail on edge',{s:8});tx(d.x(7),d.y(2.5),'crossmember',{s:8});callout(d.x(6.1),d.y(8.1),d.x(9),d.y(9.3),'2 × 3 in screws, predrilled');
+    tx(300,140,'× 2',{b:1,s:44,c:ACC});tx(300,118,'Build two identical frames.',{b:1,s:10});para(300,102,210,'One is the bottom, one is the top. Write DOOR A on the same end of each.',{c:MID,lead:12.5})}]);
+  steps.push(['Wheels on first','Do it now, while the frame is light enough to flip.',[[m.nC,'caster blocks, 2×6 × 12'],[1,'bottom cap, '+f(L)+' × '+f(D)],[m.nC,'casters'],[m.nC*4,'bolt sets'],[m.nC*3,'structural screws, 3 in']],
+    ['Bottom frame on the floor. Drop a block into each corner'+(m.nC===6?' and one each side of the middle':'')+'. Screw through the rail.','Flip. Glue and screw the cap on, 1⅝ screws every 6 in. It overhangs ¾ on both long sides.','Mark caster holes, drill through cap and block, bolt up.','Flip onto its wheels with a helper.'],['Every locknut is tight.','All '+m.nC+' wheels lock.'],()=>{
+    const s=Math.min(3.85,380/L,140/D),bl=[];m.cx.forEach(x=>m.cz.forEach(z=>bl.push([x-6,z-2.75-T])));
+    let v=V(88,446-m.Wf*s,s);tx(88,462,'A',{b:1,s:14,c:ACC});tx(104,463,'Frame on the floor. Blocks in.',{b:1,s:9.5});v.R(0,0,L,1.5,'done');v.R(0,m.Wf-1.5,L,1.5,'done');m.crossX.forEach(x=>v.R(x,1.5,1.5,m.cross,'done'));bl.forEach(b=>v.R(b[0],b[1],12,5.5,'new'));
+    callout(v.x(bl[0][0]+8),v.y(bl[0][1]+2.7),v.x(L*.3),v.y(m.Wf/2),'2×6 block, 12 long, tight to the rail');
+    const top=v.y(0)-36;tx(88,top,'B',{b:1,s:14,c:ACC});tx(104,top+1,'Flipped over. Cap on, casters bolted.',{b:1,s:9.5});v=V(88,top-14-D*s,s);v.R(0,0,L,D,'new');
+    bl.forEach(b=>{rc(v.x(b[0]),v.y(b[1]+T),12*s,5.5*s,{st:ACC,lw:.6,dash:[2,2]});v.R(b[0]+3.75,b[1]+T+.5,4.5,4.5,'steel');[.7,3.8].forEach(a=>[.7,3.8].forEach(c=>circ(v.x(b[0]+3.75+a),v.y(b[1]+T+.5+c),1.2,WHITE)))});
+    hdim(v.x(0),v.x(L),v.y(0)-14,'cap '+f(L)+' × '+f(D));tx(v.x(L/2),v.y(D/2)+3,'bolt, plate, cap, block, washer + locknut',{b:1,s:8.5,a:'c'});tx(v.x(L/2),v.y(D/2)-10,'casters as far out as the blocks allow',{s:8.5,c:MID,a:'c'})}]);
+  const es=Math.min(350/L,280/m.total);
+  steps.push(['Floor and studs','Wheels locked. Never leave studs standing loose.',[[1,'floor, about '+f(L)+' × '+f(m.cross)+' (measure)'],[2*m.n,'studs, '+f(m.stud)],[4*m.n,'corner braces, 1½ in']],
+    ['Measure between the rails, cut the floor and drop it onto the crossmembers. Screws only, so the caster bolts stay reachable.','Stand each stud flat on the rail, wide face out, flush with the outside. Ends flush, the rest centred on '+list(studC)+'.','One brace each side of every stud, into the rail. Clamp a 1×3 across the tops as you go.'],['Studs are plumb.','A temporary brace holds every stud.'],()=>{
+    const v=V(70,124,es);elev(v,3);label(70,466,'Side view');vdim(v.x(L)+14,v.y(m.yf),v.y(m.yt),'stud '+f(m.stud));
+    studC.forEach(c=>{ln(v.x(c),v.y(m.yt)+4,v.x(c),v.y(m.yt)+13,INK,.6);tx(v.x(c),v.y(m.yt)+17,f(c),{b:1,s:9,a:'c'})});tx(v.x(1.75),v.y(m.yt)+17,'flush',{b:1,s:8.5,a:'c'});tx(v.x(L-1.75),v.y(m.yt)+17,'flush',{b:1,s:8.5,a:'c'});
+    callout(v.x(L*.62),v.y(m.yf+.35),v.x(L*.42),v.y(-7),'floor '+f(L)+' × '+f(m.cross)+', screwed not glued');callout(v.x(m.studX[1]),v.y(m.yf+1),v.x(m.studX[1])-4,v.y(m.yf+12),'brace each side','r');callout(v.x(m.cx[0]),v.y(1),v.x(3),v.y(-7),'wheels locked');
+    const e=V(462,316,Math.min(1.9,66/D,120/m.Hf));label(462,448,'End view');e.R(0,0,D,T,'done');e.R(T,T,1.5,3.5,'done');e.R(D-T-1.5,T,1.5,3.5,'done');e.R(T+1.5,T+3.5,m.cross,T,'new');e.R(T,T+3.5,1.5,m.stud,'new');e.R(D-T-1.5,T+3.5,1.5,m.stud,'new');tx(e.x(D/2),e.y(m.stud*.5),'stud flat,',{s:8,c:MID,a:'c'});tx(e.x(D/2),e.y(m.stud*.5)-10,'wide face out',{s:8,c:MID,a:'c'})}]);
+  steps.push(['Top frame'+(m.seam?' and blocking':''),'Two helpers and a step ladder for the lift.',[[1,'top frame'],[4*m.n,'structural screws, 5 in']].concat(m.seam?[[2*(m.n-1),'seam blocks, cut to fit']]:[]).concat([[2,'1×3s as temporary braces']]),
+    ['Lift the top frame onto the studs, DOOR A over DOOR A.','Two 5 in screws down through the rail into each stud.','Brace diagonally on both sides. Square and plumb it.'].concat(m.seam?['Cut seam blocks to fit between studs. Centre them '+f(m.stripH)+' up from the bottom of the frame.']:[]),['Frame measures '+f(m.Hf)+' tall.','Diagonals match on each side.'],()=>{
+    const v=V(74,112,es);elev(v,4);label(74,466,'Side view');ln(v.x(3),v.y(m.yf+1),v.x(L*.45),v.y(m.yt-1),INK,1,[5,3]);ln(v.x(L-3),v.y(m.yf+1),v.x(L*.55),v.y(m.yt-1),INK,1,[5,3]);
+    const my=m.yf+m.stud*.62;rc(v.x(L*.12),v.y(my)-3,92,12,{f:WHITE});tx(v.x(L*.12)+3,v.y(my),'temporary braces',{b:1,s:8.5});vdim(v.x(L)+14,v.y(m.yb),v.y(m.yt+3.5),'frame '+f(m.Hf));
+    if(m.seam){vdim(v.x(0)-14,v.y(m.yb),v.y(m.yb+m.stripH),f(m.stripH));ln(v.x(0)-4,v.y(m.yb+m.stripH),v.x(L),v.y(m.yb+m.stripH),ACC,.5,[2,2]);const bx=m.studX[1]+3.5+(m.studX[2]-m.studX[1]-3.5)/2,by=m.yb+m.stripH-1.75;ln(v.x(bx),v.y(by),v.x(bx),v.y(by-6),INK,.5);circ(v.x(bx),v.y(by+.6),1.8,INK);const w=tw('seam blocks, centred on the dotted line',{b:1,s:8.5})+6;rc(v.x(bx)-w/2,v.y(by-9)-3,w,12,{f:WHITE});tx(v.x(bx),v.y(by-9),'seam blocks, centred on the dotted line',{b:1,s:8.5,a:'c'})}
+    const sx=m.studX[1]+1.75;[-.8,.8].forEach(o=>{ln(v.x(sx+o),v.y(m.yt+4.3),v.x(sx+o),v.y(m.yt-3),INK,1.2);ln(v.x(sx+o)-2,v.y(m.yt+4.3),v.x(sx+o)+2,v.y(m.yt+4.3),INK,1.2)});callout(v.x(sx+1),v.y(m.yt+4.6),v.x(sx+8),v.y(m.yt+10),'2 × 5 in screws down into every stud')}]);
+  const seamY=m.ch+T+m.stripH,s5=Math.min(350/L,280/m.total);
+  steps.push(['Skin the walls, cap the top',m.stripH?'Strip at the bottom, full sheet above. Keeps the seam low.':'One panel per wall. No seam to fill.',(m.stripH?[[2,'strips, '+f(L)+' × '+f(m.stripH)],[2,'sheets, '+f(L)+' × 48']]:[[2,'wall panels, '+f(L)+' × '+f(m.Hf)]]).concat([[1,'top cap, '+f(L)+' × '+f(D)],[8,'heavy corner braces, 2 in'],[Math.ceil(m.hw.s158*.75/25)*25,'flat-head screws, 1⅝'],[1,'countersink bit']]),
+    (m.stripH?['Glue and screw a strip on, standing on the lip of the bottom cap.','Rest the full sheet on the strip. Glue and screw, countersinking every hole. Repeat on the other wall.']:['Stand a wall panel on the lip of the bottom cap. Glue and screw, countersinking every hole.','Repeat on the other wall.']).concat(['Glue and screw the top cap into rails and crossmembers.','Brace the four corners inside each end opening, set 1 in back. Then remove the temporary braces.']),['Every screw head sits below the surface.','Push the top sideways: no lean.','No screw tips showing inside.'],()=>{
+    const v=V(70,116,s5);elev(v,5);label(70,466,'Side view');hdim(v.x(0),v.x(L),v.y(m.total)+14,f(L));vdim(v.x(L)+14,v.y(0),v.y(m.total),f(m.total)+' total');
+    const pill=(cx,cy,a,b)=>{const w=Math.max(tw(a,{b:1,s:9.5}),b?tw(b,{s:8.5}):0)+18,hh=b?30:18;rc(cx-w/2,cy-hh/2,w,hh,{f:WHITE,r:4,st:WHITE});tx(cx,cy+(b?3:-3.2),a,{b:1,s:9.5,a:'c'});if(b)tx(cx,cy-9,b,{s:8.5,c:MID,a:'c'})};
+    if(m.stripH){vdim(v.x(0)-14,v.y(m.yb),v.y(m.yb+m.stripH),f(m.stripH));vdim(v.x(0)-14,v.y(m.yb+m.stripH),v.y(m.yt+3.5),'48');pill(v.x(L/2),v.y(m.yb+m.stripH+28),'FULL SHEET  '+f(L)+' × 48','rests on the strip while you screw');if(m.stripH*s5>26)pill(v.x(L/2),v.y(m.yb+m.stripH/2),'STRIP  '+f(L)+' × '+f(m.stripH));
+      const t='SEAM ≈ '+f(seamY)+' off the floor: fill + sand',w=tw(t,{b:1,s:8.5})+14;rc(v.x(L)-w-4,v.y(m.yb+m.stripH)+5,w,13,{f:ACC});tx(v.x(L)-w/2-4,v.y(m.yb+m.stripH)+8.8,t,{b:1,s:8.5,c:WHITE,a:'c'})}
+    else{vdim(v.x(0)-14,v.y(m.yb),v.y(m.yt+3.5),f(m.Hf));pill(v.x(L/2),v.y(m.yb+m.Hf/2),'WALL PANEL  '+f(L)+' × '+f(m.Hf),'stands on the cap lip')}
+    tx(v.x(L/2),v.y(0)-20,'Screws: every 6 on edges, every 12 on studs.',{b:1,s:9,a:'c'});
+    const X=446,Y=300;label(X,Y+104,'Every screw',ACC);rc(X,Y+22,78,44,{f:DONE,st:DONE_LN,lw:.6});rc(X,Y+66,78,24,{f:ACC_T,st:ACC,lw:1});doc.setFillColor(...INK);doc.triangle(X+29,PH-Y-87,X+49,PH-Y-87,X+39,PH-Y-76,'F');ln(X+39,Y+78,X+39,Y+34,INK,3);rc(X+29,Y+87,20,3,{f:WHITE,st:INK,lw:.5});
+    tx(X+3,Y+70,'plywood',{s:7});tx(X+3,Y+26,'stud',{s:7,c:MID});ln(X+49,Y+89,X+58,Y+96,INK,.5);tx(X+60,Y+94,'filler',{s:7.5});para(X,Y+8,84,'Countersink first. Head sits 1/16 below the face. Fill, then sand flat.',{b:1,s:8.5,lead:11.5})}]);
+  if(m.shelf)steps.push(['Corner shelf','For small canvases. No notches, all screw-on.',[[3,'posts, 2×2, about '+f(m.clearH)+' (measure)'],[6,'small angles'],[m.b12,'1×2s for cleats, rails, stop'],[1,'shelf, '+f(m.sL)+' × '+f(m.sW)]],
+    ['Stand three posts under the crossmembers. Angle each one top and bottom.','Cleats '+f(m.shelfY)+' up from the floor: one across the wall studs, one across posts 1 and 2.','Screw the shelf down so it can come out later. Add a rear stop and side rails.','Felt on every surface a canvas touches.'],[f(m.shelfY)+' clear above and below the shelf.','A real canvas slides in and out.'],()=>{
+    label(60,470,'Top view, lid off');let s=Math.min(4.25,408/L,150/D),v=V(78,446-D*s,s);plan(v);hdim(v.x(1.5),v.x(1.5+m.sL),v.y(D)+12,f(m.sL));
+    callout(v.x(2.25),v.y(m.zs-.75),v.x(8),v.y(m.zs-6),'post 1','l',ACC);callout(v.x(m.postX+.75),v.y(m.zs-.75),v.x(m.postX+6),v.y(m.zs-6),'post 2','l',ACC);callout(v.x(m.postX+1.5),v.y(D-T-2.25),v.x(m.postX+7),v.y(D-T-5),'post 3','l',ACC);
+    ln(52,276,520,276,RULE,.8);label(60,262,'End view');s=Math.min(2.15,150/(m.clearH+9.25),90/D);const e=V(104,110,s);section(e,1);const x0=T+1.5;
+    callout(e.x(x0+m.sW-1),e.y(m.shelfY+.4),262,206,'shelf on cleats, '+f(m.shelfY)+' up');callout(e.x(x0+m.sW+.75),e.y(m.clearH*.92),262,232,'posts floor to top frame');callout(e.x(x0+m.sW+.75),e.y(m.clearH*.22),262,180,'side rails + rear stop on the posts');
+    para(265,150,240,'Posts stand under the crossmembers you placed in step 1, so every angle screws into solid wood.',{s:9,c:MID,lead:12})}]);
+  if(m.nd)steps.push(['Doors','Measure each end first. Then cut.',[[m.nd,(m.nd>1?'doors':'door')+', about '+f(D)+' × '+f(H)],[m.b13,'1×3 stiffeners'],[m.nd,(m.nd>1?'hinges':'hinge')+', trimmed to '+f(H)],[m.nd+'+'+m.nd,'push latches, catches'],[m.nd*35,'wood screws, 1¼']],
+    ['Measure the end. Cut the door to cover it, cap to cap, wall to wall.','Hold it in place and trace the opening from inside.','Glue and screw stiffeners ¼ inside the traced line. 1¼ screws, driven from the stiffener side.','Helper takes the weight while you hang it. Fit latch and catch.'],['Door closes without touching anything.','Stays shut when you roll it.'],()=>{
+    const s=Math.min(4.55,330/H,170/D),v=V(84,100,s);label(84,466,'Door, inside face');v.R(0,0,D,H,'done');const ox=2.25,oy=5,ow=D-4.5,oh=H-9.25;rc(v.x(ox),v.y(oy),ow*s,oh*s,{st:INK,lw:.7,dash:[4,3]});
+    [[ox+.25,oy+.25,2.5,oh-.5],[ox+ow-2.75,oy+.25,2.5,oh-.5],[ox+2.75,oy+.25,ow-5.5,2.5],[ox+2.75,oy+oh/2-1.25,ow-5.5,2.5],[ox+2.75,oy+oh-2.75,ow-5.5,2.5]].forEach(a=>v.R(a[0],a[1],a[2],a[3],'new'));
+    rc(v.x(0)-3,v.y(0),6,H*s,{f:INK});v.R(D-2.4,H*.55,2,4,'steel');v.R(D-2.4,H*.86,2,3,'steel');hdim(v.x(0),v.x(D),v.y(H)+13,'≈ '+f(D));vdim(v.x(D)+14,v.y(0),v.y(H),'≈ '+f(H));
+    tx(v.x(D/2),v.y(oy+oh*.25),'traced opening',{s:8.5,a:'c'});tx(v.x(D/2),v.y(oy+oh*.25)-11,'(dashed)',{s:8.5,c:MID,a:'c'});tx(v.x(D/2),v.y(oy+oh*.72),'1×3 stiffeners',{b:1,s:9,c:ACC,a:'c'});tx(v.x(D/2),v.y(oy+oh*.72)-11,'¼ inside the line',{s:8.5,c:ACC,a:'c'});
+    tx(v.x(0)-8,v.y(H/2),'HINGE, FULL HEIGHT',{b:1,s:7.5,a:'c',cs:1.2,rot:1});callout(v.x(D-1.4),v.y(H*.55+2),300,330,'push latch');callout(v.x(D-1.4),v.y(H*.86+1.5),300,410,'positive catch (rolling)');
+    label(316,262,'Hinge corner, from above');const d=V(340,150,13);d.R(0,0,.75,7,'done');d.R(.75,0,1.5,3.5,'done');d.R(0,-.95,12,.75,'new');d.R(2.6,0,2.5,.75,'new');ln(d.x(0),d.y(-.1),d.x(2.25),d.y(-.1),INK,2);circ(d.x(-.15),d.y(-.1),3.2,INK);
+    tx(d.x(1.2),d.y(5),'wall',{s:8,c:MID});callout(d.x(1.5),d.y(2.4),d.x(3.4),d.y(4.8),'end stud');callout(d.x(8),d.y(-.55),d.x(6.5),d.y(-2.6),'door overlays the end');callout(d.x(3.8),d.y(.4),d.x(5.4),d.y(2.6),'stiffener sits inside');
+    para(316,96,200,(m.nd>1?'Both ends are built the same way. ':'')+'Keep stiffeners clear of the shelf and the floor.',{s:9,c:MID,lead:12})}]);
+  steps.push(['Finish and test','Smooth walls, soft insides, then prove it.',[[1,'filler, sandpaper 120 / 220'],[1,'primer, then paint'],[1,'felt and straps']],['Fill screw holes'+(m.stripH?' and the wall seam':'')+'. Sand flush, 120 then 220.','Prime. Two coats of paint. Let it cure fully.','Felt and straps inside.','Run the six tests, empty first, then loaded.'],['A fabricator has confirmed casters, joints and tip stability. No load rating is set until then.'],()=>{
+    if(snap){let w=250,hh=w/snap.asp;if(hh>190){hh=190;w=hh*snap.asp}doc.addImage(snap.d,'JPEG',58+(250-w)/2,PH-460+(190-hh)/2,w,hh)}
+    label(330,462,'Six tests');['All '+m.nC+' wheels lock and hold.','Rolls straight, empty.',m.nd?'Doors stay shut while rolling.':'Canvases stay put while rolling.','A '+m.fitH+' × '+m.fitL+' slides the full lane.','No screw tips or sharp edges inside.','Push at the top: no rock, no lean.'].forEach((t,i)=>{check(330,429-i*30,13);tx(352,432-i*30,t,{b:1,s:10})});
+    ln(52,236,520,236,RULE,.8);label(60,218,'Using it');[['Load low + even','Heavy canvases at the bottom, spread across the lanes.'],['Lock to paint','All wheels locked before anyone works on a wall.'],['Move slow','Level floors, doors caught, a helper on the far end.'],['Never climb','Do not lean ladders on it or stand on it.']].forEach((a,i)=>{const x=60+(i%2)*232,y=190-Math.floor(i/2)*56;tx(x,y,a[0],{b:1,s:11,c:ACC});para(x,y-14,205,a[1],{s:9,lead:12})})}]);
+  renderSteps(steps);
+  return doc;
+}
+let DL;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>DL=d,()=>DL=null)}catch(e){}
+async function exportPDF(){
+  if(!window.jspdf){toast('The PDF library did not load. Reload the page and try again.');return}
+  const btns=[$('exportTop'),$('exportBottom')];btns.forEach(b=>{b.disabled=true;b.textContent='Building PDF…'});
+  try{const m=curModel(),doc=buildPDF(m,snapshot()),name=({bench:'Rolling work table ',cart:'Rolling supply cart '}[m.kind]||'Moveable wall storage ')+m.L+'x'+m.D+'x'+m.H+' build plan.pdf',blob=doc.output('blob');
+    if(DL){try{await DL.save({filename:name,data:blob});toast('Plan saved.')}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':e&&e.code==='host_unavailable'?'This app cannot save files. Open the page in a browser to download the plan.':'The plan could not be saved here. Open the page in claude.ai and try again.')}}
+    else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+    else toast('Downloads are not ready in this view yet. Wait a moment and press Export again, or open the page in claude.ai.');
+  }catch(e){toast('Something went wrong building the PDF. Change a slider and try again.')}
+  btns.forEach(b=>{b.disabled=false;b.textContent='Export plan PDF'});
+}
+$('exportTop').addEventListener('click',exportPDF);$('exportBottom').addEventListener('click',exportPDF);
+
+if(window.THREE)initGL();
+applyKind();syncUI();build();requestAnimationFrame(frame);
+if(!glOK){$('gl').style.display='none';toast('3D view could not start in this browser. The lists and PDF still work.')}
+</script>
+</body>
+</html>

@@ -5,7 +5,9 @@ Pages
   /income-map/   Income map
   /fairprice/    FairPrice
   /nudge/        The Nudge (the tree is saved in the visitor's own browser)
-  /canvas-wall/  Moveable wall storage (3D sizing tool; exports a build plan PDF; loads three.js and jsPDF from cdnjs)
+  /block-and-roll/  Block & Roll: studio furniture planner (wall storage, work table, supply cart; 3D, PDF export; loads three.js and jsPDF from cdnjs).
+                   Each piece has its own link: #wall-storage, #work-table, #supply-cart
+  /canvas-wall/  Old address; forwards to /block-and-roll/#wall-storage
   /designers/    Tools for designers
   /final-final/  Final Final (og.png is its link preview image)
   The two "dead artists" and "dead designers" cards link out to https://stilllife.nino.studio
