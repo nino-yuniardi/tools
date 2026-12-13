@@ -204,6 +204,8 @@ h2{font-weight:300;font-size:clamp(32px,4.4vw,48px);line-height:1.02;letter-spac
     </div>
   </div>
 
+  <div data-ns-signup data-tool="hub"></div>
+
   <footer class="close">
     <p class="cond">Made by Nino Studio in Seattle</p>
     <div class="links">
@@ -230,5 +232,6 @@ document.addEventListener('keydown',function(e){
 });
 rf.addEventListener('submit',function(e){e.preventDefault();if(!rx.value.trim()){rx.focus();return}var b=rx.value.trim()+(rm.value.trim()?'\n\nReply to: '+rm.value.trim():'');location.href='mailto:hello@nino.studio?subject='+encodeURIComponent('Tool request')+'&body='+encodeURIComponent(b);rf.hidden=true;rt.hidden=false;rt.focus()});
 </script>
+<script src="./assets/signup.js" defer></script>
 </body>
 </html>
