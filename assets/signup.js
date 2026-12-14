@@ -30,8 +30,8 @@
       '<p>Optional. The tools are free either way. Leave your email and Nino Studio will send new tools, with an occasional studio letter. Unsubscribe any time.</p>' +
       '<label class="nsu-l" for="' + id + '">Email</label>' +
       '<input type="email" id="' + id + '" autocomplete="email" inputmode="email" placeholder="you@example.com">' +
-      '<label class="nsu-ck"><input type="checkbox" data-k="making" checked><span>Art making<small>Tools, workshops, Spice Art Club</small></span></label>' +
-      '<label class="nsu-ck"><input type="checkbox" data-k="collecting"><span>Collecting<small>New work and releases</small></span></label>' +
+      '<label class="nsu-ck"><input type="checkbox" data-k="making"' + (slot.getAttribute('data-default') === 'collecting' ? '' : ' checked') + '><span>Art making<small>Tools, workshops, Spice Art Club</small></span></label>' +
+      '<label class="nsu-ck"><input type="checkbox" data-k="collecting"' + (slot.getAttribute('data-default') === 'collecting' ? ' checked' : '') + '><span>Collecting<small>New work and releases</small></span></label>' +
       '<input type="text" name="website" class="nsu-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<button type="submit">Keep me posted</button>' +
       '<p class="nsu-msg" role="status"></p>';

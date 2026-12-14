@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On the Wall</title>
+<meta name="description" content="On the Wall: plan where your art goes, down to the nail. One piece, a row, a grid or a salon wall, drawn to scale, with a printable hanging guide.">
+<meta property="og:title" content="On the Wall">
+<meta property="og:description" content="Plan where your art goes, down to the nail. One piece, a row, a grid or a salon wall.">
+<meta property="og:url" content="https://tools.nino.studio/on-the-wall/">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="../assets/nino-logo.png">
+<link rel="apple-touch-icon" href="../assets/nino-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: the wall is the page, drawn as a blueprint elevation. It stays in view while the controls scroll under it (beside it on a wide screen). Yellow marks the piece you picked and where its nail goes. */
+:root{--bg:#F3F6FA;--panel:#FFFFFF;--ink:#14213A;--mid:#5B6578;--rule:#D8DEE8;--accent:#1D4F91;--accent-soft:#DFE9F7;--bp:#1D4F91;--bpl:rgba(255,255,255,.92);--bpg:rgba(255,255,255,.13);--bpf:rgba(255,255,255,.09);--hl:#FFD23F;--warn:#8A5200;--warn-soft:#FFF0D6;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1420;--panel:#161D2B;--ink:#E8EDF6;--mid:#9AA6BC;--rule:#2A3446;--accent:#8DB6F2;--accent-soft:#1B2C47;--bp:#153A6C;--bpl:rgba(255,255,255,.9);--bpg:rgba(255,255,255,.11);--bpf:rgba(255,255,255,.08);--hl:#FFD23F;--warn:#FFC777;--warn-soft:#3A2C14}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1420;--panel:#161D2B;--ink:#E8EDF6;--mid:#9AA6BC;--rule:#2A3446;--accent:#8DB6F2;--accent-soft:#1B2C47;--bp:#153A6C;--bpl:rgba(255,255,255,.9);--bpg:rgba(255,255,255,.11);--bpf:rgba(255,255,255,.08);--hl:#FFD23F;--warn:#FFC777;--warn-soft:#3A2C14}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+claude-header,.hdr{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--rule);flex:none;--claude-height:36px}
+.brand{font:700 22px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{color:var(--accent)}
+.back{font-size:13.5px;color:var(--mid);text-decoration:none;white-space:nowrap;padding:6px 2px}.back:hover{color:var(--accent)}
+@media (max-width:860px){.back span{display:none}.back{font-size:18px}}
+.btn{background:var(--accent);color:var(--panel);border:0;border-radius:6px;padding:9px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.6;cursor:progress}.btn.big{width:100%;padding:13px;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.pickbar{display:flex;align-items:center;gap:14px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--rule);flex:none}
+.pickbar>span{font:700 15px/1 var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--mid);white-space:nowrap}
+.seg{display:flex;border:1px solid var(--rule);border-radius:8px;padding:2px;gap:2px;background:var(--panel)}
+.seg button{flex:1;border:0;background:transparent;border-radius:6px;padding:7px 10px;cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel);font-weight:600}
+.pickbar .seg{flex:1;max-width:520px}
+.pickbar .seg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 5px;font-size:11.5px;line-height:1.2;font-weight:600}
+.pickbar svg{width:34px;height:27px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
+.stage{background:var(--bp);position:relative;min-height:0;display:flex;flex-direction:column}
+#wall{flex:1;min-height:0;width:100%;display:block;touch-action:pan-y}
+#wall .pc{cursor:grab;touch-action:none}
+.sum{margin:0;padding:8px 14px;background:var(--panel);border-top:1px solid var(--rule);font-size:13.5px;color:var(--mid);flex:none}
+.sum b{color:var(--ink);font-weight:600}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:4px 16px 28px}
+section{padding:14px 0;border-bottom:1px solid var(--rule)}section[hidden]{display:none}
+h2{font:700 15px/1 var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--mid);margin:0 0 10px}
+.sl{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px;margin:9px 0}
+.sl label{font-weight:500}.sl output{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:28px;margin:0}
+.sl small,.opt small{grid-column:1/-1;display:block;color:var(--mid);font-size:12.5px;line-height:1.35}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0}.opt>span{font-weight:500}
+.note{margin:8px 0 0;padding:9px 11px;border-radius:6px;font-size:13.5px;background:var(--accent-soft)}
+.note.warn{background:var(--warn-soft);color:var(--warn)}.note.plain{background:transparent;border:1px solid var(--rule)}
+.ck{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.ck i{font-style:normal;font-size:12.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--rule);color:var(--mid)}.ck i.y{background:var(--accent-soft);border-color:transparent;color:var(--ink);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px 30px}.tags button{font-size:12.5px;padding:5px 9px;border:1px solid var(--rule);border-radius:99px;background:transparent;cursor:pointer}.tags button.on{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.why{font-size:13px;color:var(--mid);margin:2px 0 10px}
+.prow{display:grid;grid-template-columns:24px 1fr auto 1fr 40px 40px;gap:6px;align-items:center;margin:6px 0}
+.prow b{font:700 15px/1 var(--display);color:var(--accent);text-align:center}
+.prow input{width:100%;padding:8px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);font-size:16px;text-align:center}
+.prow button,.chips button{border:1px solid var(--rule);background:transparent;border-radius:6px;height:38px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{padding:0 10px;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-weight:500;color:var(--mid);font-size:12.5px;text-align:left;padding:4px 6px}
+td{padding:8px 6px;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr[aria-selected="true"]{background:var(--accent-soft)}
+td:first-child{font:700 16px/1 var(--display);color:var(--accent);width:28px}
+ol.how{margin:0;padding-left:20px}ol.how li{margin:6px 0}
+.cta{display:block;margin-top:12px;padding:12px;border:1px solid var(--rule);border-radius:8px;text-decoration:none;color:inherit}
+.cta b{display:block}.cta span{color:var(--accent);font-weight:600}
+.fine{font-size:12.5px;color:var(--mid);margin:14px 0 0}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:14px;max-width:min(92vw,420px);z-index:9}
+@media (max-width:860px){
+  html,body{height:auto}body{display:block}
+  main{display:block}
+  .stage{position:sticky;top:0;z-index:3;height:44vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .rail{border-left:0;overflow:visible}
+  .pickbar{flex-direction:column;align-items:stretch;gap:6px;padding:8px 12px}.pickbar .seg{max-width:none}
+  .brand{font-size:19px}.btn{padding:9px 11px}
+}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <a class="back" href="../" aria-label="All tools">←<span> All tools</span></a>
+  <h1 class="brand" id="brand">On the <span>Wall</span></h1>
+  <button class="btn" id="exportTop" type="button">Export PDF</button>
+</header>
+<nav class="pickbar" aria-label="What are you hanging?"><span>What are you hanging?</span>
+  <div class="seg" id="modeSeg" role="group" aria-label="Layout">
+    <button type="button" data-v="single"><svg viewBox="0 0 30 24" aria-hidden="true"><rect x="9" y="3" width="12" height="16" rx="1"/></svg><span>One piece</span></button>
+    <button type="button" data-v="row"><svg viewBox="0 0 30 24" aria-hidden="true"><rect x="2.5" y="6" width="7" height="10" rx="1"/><rect x="11.5" y="6" width="7" height="10" rx="1"/><rect x="20.5" y="6" width="7" height="10" rx="1"/></svg><span>A row</span></button>
+    <button type="button" data-v="grid"><svg viewBox="0 0 30 24" aria-hidden="true"><rect x="5" y="2.5" width="8.5" height="8" rx="1"/><rect x="16.5" y="2.5" width="8.5" height="8" rx="1"/><rect x="5" y="13" width="8.5" height="8" rx="1"/><rect x="16.5" y="13" width="8.5" height="8" rx="1"/></svg><span>A grid</span></button>
+    <button type="button" data-v="salon"><svg viewBox="0 0 30 24" aria-hidden="true"><rect x="10" y="5" width="10" height="13" rx="1"/><rect x="2.5" y="3" width="5.5" height="7" rx="1"/><rect x="2.5" y="12" width="5.5" height="8" rx="1"/><rect x="22" y="2.5" width="5.5" height="9" rx="1"/><rect x="22" y="13.5" width="5.5" height="6" rx="1"/></svg><span>Salon wall</span></button>
+  </div>
+</nav>
+<main>
+  <div class="stage">
+    <svg id="wall" role="img" aria-label="Your wall, drawn to scale"></svg>
+    <p class="sum" id="sum"></p>
+  </div>
+  <aside class="rail">
+    <section id="artSec"><h2>Your art</h2><div id="artCtl"></div><div id="notes"></div></section>
+    <section id="contrastSec" hidden>
+      <h2>Finding contrast</h2>
+      <p style="margin:0 0 6px">A salon wall works when neighbours are different. Look for contrast in:</p>
+      <ol class="how">
+        <li><b>Size.</b> One large piece to lead, a few medium, a few small.</li>
+        <li><b>Shape.</b> A circle or oval next to squares and rectangles.</li>
+        <li><b>Kind of art.</b> A photo next to a painting, a print next to an original, something flat next to something 3D.</li>
+        <li><b>Colour.</b> Colour next to black and white.</li>
+        <li><b>Frame.</b> Simple next to ornate.</li>
+      </ol>
+      <p class="fine">On the drawing: hatching is black and white, beads round the edge are an ornate frame, a shadow edge is a 3D object.</p>
+    </section>
+    <section><h2>Your wall</h2><div id="wallCtl"></div></section>
+    <section><h2>Hanging details</h2><div id="hangCtl"></div></section>
+    <section>
+      <h2>Where the nails go</h2>
+      <table><thead><tr><th></th><th>Frame</th><th>From left wall</th><th>From floor</th></tr></thead><tbody id="tNails"></tbody></table>
+      <p class="fine" style="margin-top:8px">Measured to the nail or hook. Tap a row to see it on the wall.</p>
+    </section>
+    <section>
+      <h2>How to hang it</h2>
+      <ol class="how">
+        <li>Measure from the left edge of the wall and up from the floor. Mark a small pencil cross.</li>
+        <li>Check each frame: pull its wire tight toward the top and measure down from the top of the frame. If it is not what you set above, move the nail by the difference.</li>
+        <li>For a group, cut paper to each frame size, tape the papers to the wall first, then nail through the paper.</li>
+        <li>Use a hook rated for the weight. Heavy pieces go into a stud or a wall anchor.</li>
+        <li>Hang, level, then step back and look.</li>
+      </ol>
+      <a class="cta" id="cta" href="https://nino.studio" target="_blank" rel="noopener"><b>Still need art for this wall?</b><span id="ctaSize"></span></a>
+    </section>
+    <button class="btn big" id="exportBottom" type="button" style="margin-top:16px">Export guide PDF</button>
+    <div data-ns-signup data-tool="on-the-wall" data-default="collecting" data-btn-bg="#1D4F91" data-btn-fg="#FFFFFF"></div>
+    <p class="fine">A planning guide. Measure your own wall and frames before you make holes, and use hardware rated for the weight.</p>
+  </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const FURN={none:null,sofa:{w:84,h:34},console:{w:60,h:30},bed:{w:62,h:48}};
+const PRESETS=[[8,10],[11,14],[12,12],[16,20],[18,24],[24,30],[24,36],[30,40]];
+const P=(w,h,o)=>Object.assign({w,h,x:0,y:0,sh:'rect',fr:'simple',ty:'painting',co:'colour'},o);
+const SETS={
+  mixed:()=>[P(24,30),P(16,20,{ty:'photo',co:'bw'}),P(14,14,{sh:'round',ty:'print'}),P(12,16,{sh:'round',fr:'ornate',ty:'object'}),P(11,14,{ty:'photo',co:'bw'}),P(12,12,{fr:'ornate'}),P(8,10,{ty:'print',co:'bw'})],
+  size:()=>[P(12,16),P(12,16,{ty:'photo',co:'bw'}),P(12,16,{ty:'print'}),P(12,16,{fr:'ornate'}),P(12,16,{ty:'photo',co:'bw'}),P(12,16,{ty:'print',co:'bw'})],
+  shape:()=>[P(24,30),P(16,20,{ty:'photo',co:'bw'}),P(16,20),P(12,15,{ty:'print'}),P(8,10,{ty:'photo',co:'bw'}),P(8,10,{fr:'ornate'})]};
+const STYLE={anchor:['Anchor','The largest piece leads and the others gather round it. The eye lands there first, then moves out.'],taper:['Taper','Tallest in the middle, stepping down to both sides, like a skyline.'],flow:['Flow','Large to small across the wall, so the eye travels in one direction.']};
+const TAGS={sh:['rect','round'],fr:['simple','ornate'],ty:['painting','photo','print','object'],co:['colour','bw']};
+const tagName=(p,k)=>k==='sh'?(p.w===p.h?{rect:'Square',round:'Circle'}:{rect:'Rectangle',round:'Oval'})[p.sh]:k==='fr'?{simple:'Simple frame',ornate:'Ornate frame'}[p.fr]:k==='ty'?{painting:'Painting',photo:'Photo',print:'Print',object:'Object (3D)'}[p.ty]:{colour:'Colour',bw:'Black & white'}[p.co];
+const DEF={mode:'single',W:{w:144,h:96},furn:{type:'sofa',w:84,h:34},eye:60,clear:8,gap:3,drop:2,
+  single:{w:30,h:40},row:{n:3,w:16,h:20},grid:{r:2,c:3,w:12,h:12},
+  salon:{ps:SETS.mixed(),seed:0,drag:'one',custom:0,style:'anchor',set:'mixed'},
+  off:{single:{x:0,y:0},row:{x:0,y:0},grid:{x:0,y:0},salon:{x:0,y:0}},sel:0};
+let S=JSON.parse(JSON.stringify(DEF));
+try{const t=JSON.parse(localStorage.getItem('hang3')||'null');if(t&&t.W&&t.salon&&t.off)S=Object.assign(S,t)}catch(e){}
+S.salon.ps=S.salon.ps.map(p=>P(p.w,p.h,p));S.salon.style=S.salon.style||'anchor';
+function save(){try{localStorage.setItem('hang3',JSON.stringify(S))}catch(e){}}
+
+/* ---------- numbers ---------- */
+const FR=['','⅛','¼','⅜','½','⅝','¾','⅞'],FRA=['','1/8','1/4','3/8','1/2','5/8','3/4','7/8'];
+function parts(v){let e=Math.round(v*8),w=Math.floor(e/8);return[w,e-w*8]}
+function fmt(v){const[w,f]=parts(v);return(w||!f?w:'')+FR[f]}
+function fmtA(v){const[w,f]=parts(v);return f?(w?w+'-':'')+FRA[f]:''+w}
+const snap=v=>Math.round(v*2)/2;
+
+/* ---------- salon arrangement ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* Three ways to build a salon wall. Each returns pieces placed around (0,0); arrange() then picks the version with the fewest like-next-to-like neighbours. */
+function bAnchor(ps,gap,rnd,jit){
+  const order=ps.map((p,i)=>i).sort((a,b)=>ps[b].w*ps[b].h-ps[a].w*ps[a].h);
+  if(jit)for(let i=order.length-1;i>1;i--)if(rnd()<.45){const j=1+Math.floor(rnd()*i);[order[i],order[j]]=[order[j],order[i]]}
+  const placed=[],asp=S.furn.type==='none'?1.5:1.9;
+  order.forEach((idx,k)=>{const p=ps[idx];
+    if(!k){placed.push({i:idx,x:-p.w/2,y:-p.h/2,w:p.w,h:p.h});return}
+    let best=null,bs=Infinity;
+    const x0=Math.min(...placed.map(o=>o.x)),x1=Math.max(...placed.map(o=>o.x+o.w)),y0=Math.min(...placed.map(o=>o.y)),y1=Math.max(...placed.map(o=>o.y+o.h));
+    placed.forEach(q=>{
+      const c=[];
+      [q.y,q.y+q.h-p.h,q.y+(q.h-p.h)/2].forEach(y=>{c.push([q.x+q.w+gap,y]);c.push([q.x-gap-p.w,y])});
+      [q.x,q.x+q.w-p.w,q.x+(q.w-p.w)/2].forEach(x=>{c.push([x,q.y+q.h+gap]);c.push([x,q.y-gap-p.h])});
+      c.forEach(([x,y])=>{x=snap(x);y=snap(y);
+        if(placed.some(o=>x<o.x+o.w+gap-.01&&x+p.w>o.x-gap+.01&&y<o.y+o.h+gap-.01&&y+p.h>o.y-gap+.01))return;
+        const bw=Math.max(x1,x+p.w)-Math.min(x0,x),bh=Math.max(y1,y+p.h)-Math.min(y0,y),a=bw*bh;
+        const cx=x+p.w/2,cy=y+p.h/2,sc=a*(1+.9*Math.abs(Math.log(bw/bh/asp)))+(cx*cx+cy*cy*2.6)*.9+(jit?rnd()*a*.12:0);
+        if(sc<bs){bs=sc;best={i:idx,x,y,w:p.w,h:p.h}}})});
+    placed.push(best||{i:idx,x:x1+gap,y:y0,w:p.w,h:p.h})});
+  return placed;
+}
+function bCols(ps,gap,rnd,flow,jit){
+  const order=ps.map((p,i)=>i).sort((a,b)=>ps[b].h-ps[a].h||ps[b].w*ps[b].h-ps[a].w*ps[a].h);
+  if(jit)for(let i=order.length-1;i>1;i--)if(Math.abs(ps[order[i]].h-ps[order[i-1]].h)<2.5&&rnd()<.5)[order[i],order[i-1]]=[order[i-1],order[i]];
+  const mk=i=>({it:[i],w:ps[i].w,h:ps[i].h}),H=ps[order[0]].h,lead=mk(order[0]),sides=flow?[[]]:[[],[]],wd=c=>c.reduce((a,q)=>a+q.w+gap,0);
+  order.slice(1).forEach(i=>{const p=ps[i];let sd=sides[0];
+    if(!flow){const a=wd(sides[0]),b=wd(sides[1]);sd=jit&&rnd()<.3?sides[rnd()<.5?0:1]:a<b-.01?sides[0]:b<a-.01?sides[1]:sides[rnd()<.5?0:1]}
+    const ok=sd.filter(c=>c.it.length<2&&c.h+gap+p.h<=H+.01),c=ok.length&&!(jit&&rnd()<.3)?ok[jit?Math.floor(rnd()*ok.length):0]:null;
+    if(c){c.it.push(i);c.h+=gap+p.h;c.w=Math.max(c.w,p.w)}else sd.push(mk(i))});
+  sides.forEach(sd=>{sd.sort((a,b)=>b.h-a.h);if(jit)for(let i=sd.length-1;i>0;i--)if(sd[i].h>sd[i-1].h*.7&&rnd()<.4)[sd[i],sd[i-1]]=[sd[i-1],sd[i]]});
+  let cols=flow?[lead].concat(sides[0]):sides[0].slice().reverse().concat([lead],sides[1]);
+  if(flow&&jit&&rnd()<.5)cols.reverse();
+  const al=jit?['mid','mid','base','top'][Math.floor(rnd()*4)]:'mid',up=jit&&rnd()<.4;
+  const placed=[];let x=0;
+  cols.forEach(c=>{let y=al==='base'?0:al==='top'?-c.h:-c.h/2;c.it.slice().sort((a,b)=>(ps[b].w*ps[b].h-ps[a].w*ps[a].h)*(up?-1:1)).forEach(i=>{const p=ps[i];placed.push({i,x:snap(x+(c.w-p.w)/2),y:snap(y),w:p.w,h:p.h});y+=p.h+gap});x+=c.w+gap});
+  return placed;
+}
+const near=(a,b,g)=>{const dx=Math.max(a.x-(b.x+b.w),b.x-(a.x+a.w)),dy=Math.max(a.y-(b.y+b.h),b.y-(a.y+a.h));return dx<=g+1&&dy<=g+1&&(dx<0||dy<0)};
+const vary=ps=>Object.keys(TAGS).filter(k=>new Set(ps.map(p=>p[k])).size>1);
+function clash(pl,ps,g){const v=vary(ps),pairs=[];let n=0;
+  for(let i=0;i<pl.length;i++)for(let j=i+1;j<pl.length;j++)if(near(pl[i],pl[j],g)){const a=ps[pl[i].i],b=ps[pl[j].i],same=v.filter(k=>a[k]===b[k]);n+=same.length;
+    if((a.sh==='round'&&b.sh==='round'&&v.includes('sh'))||(a.fr==='ornate'&&b.fr==='ornate'&&v.includes('fr'))||(same.includes('ty')&&same.includes('co')&&(a.ty!=='painting'||a.co==='bw')))pairs.push([pl[i].i,pl[j].i])}
+  return{n,pairs}}
+function arrange(){
+  const ps=S.salon.ps,g=S.gap,seed=S.salon.seed||0,st=S.salon.style;if(!ps.length)return;
+  let best=null,bs=1e9;const tries=vary(ps).length?(seed?5:16):1;
+  for(let k=0;k<tries;k++){const r=rng(seed*7919+k*104729+1),pl=st==='anchor'?bAnchor(ps,g,r,seed||k):bCols(ps,g,r,st==='flow',seed);
+    for(let pass=0;pass<2;pass++)for(let i=0;i<pl.length;i++)for(let j=i+1;j<pl.length;j++)if(pl[i].w===pl[j].w&&pl[i].h===pl[j].h){const b0=clash(pl,ps,g).n;[pl[i].i,pl[j].i]=[pl[j].i,pl[i].i];if(clash(pl,ps,g).n>=b0)[pl[i].i,pl[j].i]=[pl[j].i,pl[i].i]}
+    const sc=clash(pl,ps,g).n;if(sc<bs){bs=sc;best=pl}}
+  const mx=Math.min(...best.map(o=>o.x)),my=Math.min(...best.map(o=>o.y));
+  best.forEach(o=>{ps[o.i].x=o.x-mx;ps[o.i].y=o.y-my});
+  S.salon.custom=0;S.off.salon={x:0,y:0};
+}
+
+/* ---------- layout: everything in inches, x from the left wall, y up from the floor ---------- */
+let DRAG=null;
+function rel(){
+  const m=S.mode,g=S.gap;
+  if(m==='single')return[{x:0,y:0,w:S.single.w,h:S.single.h}];
+  if(m==='row')return Array.from({length:S.row.n},(_,i)=>({x:i*(S.row.w+g),y:0,w:S.row.w,h:S.row.h}));
+  if(m==='grid'){const o=[];for(let r=0;r<S.grid.r;r++)for(let c=0;c<S.grid.c;c++)o.push({x:c*(S.grid.w+g),y:(S.grid.r-1-r)*(S.grid.h+g),w:S.grid.w,h:S.grid.h});return o}
+  return S.salon.ps.map(p=>Object.assign({},p));
+}
+function base(gw,gh){return{x:S.W.w/2-gw/2,y:S.furn.type==='none'?S.eye-gh/2:S.furn.h+S.clear}}
+function layout(){
+  const r=rel(),x0=Math.min(...r.map(p=>p.x)),y0=Math.min(...r.map(p=>p.y)),gw=Math.max(...r.map(p=>p.x+p.w))-x0,gh=Math.max(...r.map(p=>p.y+p.h))-y0;
+  let o;
+  if(DRAG&&DRAG.origin)o=DRAG.origin;else{const b=base(gw,gh),f=S.off[S.mode];o={x:b.x+f.x-x0,y:b.y+f.y-y0}}
+  const its=r.map((p,i)=>Object.assign({},p,{n:i+1,x:o.x+p.x,y:o.y+p.y}));
+  its.forEach(p=>{p.nx=p.x+p.w/2;p.ny=p.y+p.h-Math.min(S.drop,p.h)});
+  const L=Math.min(...its.map(p=>p.x)),B=Math.min(...its.map(p=>p.y));
+  return{its,gw,gh,L,B,R:L+gw,T:B+gh,origin:o};
+}
+
+/* ---------- drawing ---------- */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function draw(){
+  const W=S.W,Ly=layout(),Y=y=>W.h-y,fs=Math.max(W.w,W.h*1.25)/30,lw=fs*.07,ml=fs*1.1,mt=fs*2.5,mr=fs*2.7,mb=fs*1.7,HL='var(--hl)',WH='var(--bpl)';
+  const sv=$('wall');sv.setAttribute('viewBox',[-ml,-mt,W.w+ml+mr,W.h+mt+mb].join(' '));
+  const L=(x1,y1,x2,y2,c,w,d)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(c||WH)+'" stroke-width="'+(w||lw)+'"'+(d?' stroke-dasharray="'+d+'"':'')+'/>';
+  const T=(x,y,t,o={})=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'middle')+'" font-size="'+(o.s||fs*.72)+'" font-weight="600" letter-spacing="'+fs*.03+'" font-family="Barlow Condensed,Arial Narrow,sans-serif" fill="'+(o.c||WH)+'"'+(o.r?' transform="rotate(-90 '+x+' '+y+')"':'')+'>'+esc(t)+'</text>';
+  const tick=(x,y,c)=>L(x-fs*.26,y+fs*.26,x+fs*.26,y-fs*.26,c,lw*1.4);
+  const tw=t=>t.length*fs*.43+fs*.5;
+  const dimH=(x1,x2,y,t,c)=>{const w=tw(t),cx=(x1+x2)/2,fit=x2-x1>w+fs*.6;return L(x1,y,x2,y,c)+tick(x1,y,c)+tick(x2,y,c)+(fit?'<rect x="'+(cx-w/2)+'" y="'+(y-fs*.5)+'" width="'+w+'" height="'+fs+'" fill="var(--bp)"/>'+T(cx,y+fs*.25,t,{c}):T(Math.max(w/2,cx),y-fs*.5,t,{c}))};
+  const dimV=(x,y1,y2,t,c,cy)=>{const w=tw(t);cy=cy==null?(y1+y2)/2:cy;const fit=Math.abs(y2-y1)>w+fs*.6;return L(x,y1,x,y2,c)+tick(x,y1,c)+tick(x,y2,c)+(fit?'<rect x="'+(x-fs*.5)+'" y="'+(cy-w/2)+'" width="'+fs+'" height="'+w+'" fill="var(--bp)"/>'+T(x+fs*.25,cy,t,{c,r:1}):T(x+fs*.5,(y1+y2)/2+fs*.25,t,{c,a:'start'}))};
+  let h='<defs><pattern id="g12" width="12" height="12" x="0" y="'+W.h+'" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="var(--bpg)" stroke-width="'+lw*.7+'"/></pattern><pattern id="hb" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="1.2" x2="2.4" y2="1.2" stroke="var(--bpl)" stroke-width=".32" opacity=".5"/></pattern></defs><rect x="'+(-ml)+'" y="'+(-mt)+'" width="'+(W.w+ml+mr)+'" height="'+(W.h+mt+mb)+'" fill="url(#g12)"/>';
+  /* wall elevation, floor line with ground hatch, overall dimensions */
+  h+='<rect x="0" y="0" width="'+W.w+'" height="'+W.h+'" fill="var(--bpf)" stroke="'+WH+'" stroke-width="'+lw*1.3+'"/>'+L(-ml,W.h,W.w+mr,W.h,WH,lw*2.4);
+  for(let x=-ml+fs*.3;x<W.w+mr;x+=fs*.9)h+=L(x,W.h+fs*.75,x+fs*.6,W.h+fs*.12,WH,lw*.7);
+  h+=L(0,-fs*.2,0,-fs*1.7,WH,lw*.7)+L(W.w,-fs*.2,W.w,-fs*1.7,WH,lw*.7)+dimH(0,W.w,-fs*1.25,'WALL '+fmt(W.w)+' IN'+ft(W.w).toUpperCase())+L(W.w+fs*.2,0,W.w+fs*1.9,0,WH,lw*.7)+dimV(W.w+fs*1.45,W.h,0,fmt(W.h)+' IN'+ft(W.h).toUpperCase());
+  /* a person, 5 ft 6, for scale */
+  const px=Math.min(13,W.w*.09);
+  h+='<g fill="none" stroke="'+WH+'" stroke-width="'+lw*.8+'" stroke-dasharray="'+fs*.22+' '+fs*.18+'" opacity=".55"><circle cx="'+px+'" cy="'+Y(61.5)+'" r="4.4"/><path d="M'+(px-8)+' '+Y(0)+'V'+Y(47)+'q0-8 8-8t8 8V'+Y(0)+'"/></g>';
+  const sy=DRAG&&DRAG.sy,sx=DRAG&&DRAG.sx;
+  h+=L(0,Y(S.eye),W.w,Y(S.eye),sy?HL:WH,sy?lw*2.2:lw*.9,sy?'':[fs*.9,fs*.22,fs*.18,fs*.22].join(' '))+T(W.w-fs*.3,Y(S.eye)-fs*.3,'EYE LEVEL '+fmt(S.eye),{a:'end',s:fs*.6,c:sy?HL:WH});
+  if(sx)h+=L(W.w/2,0,W.w/2,W.h,HL,lw*2.2);
+  const F=S.furn;
+  if(F.type!=='none'){const fx=(W.w-F.w)/2,ft2=Y(F.h),st='fill="var(--bpf)" stroke="'+WH+'" stroke-width="'+lw+'"';
+    if(F.type==='sofa'){const a=Math.min(8,F.w*.1),seat=Math.min(18,F.h*.55);
+      h+='<rect x="'+(fx+a*.6)+'" y="'+ft2+'" width="'+(F.w-a*1.2)+'" height="'+(F.h-3)+'" rx="3" '+st+'/><rect x="'+fx+'" y="'+Y(seat+7)+'" width="'+a+'" height="'+(seat+4)+'" rx="2.5" '+st+'/><rect x="'+(fx+F.w-a)+'" y="'+Y(seat+7)+'" width="'+a+'" height="'+(seat+4)+'" rx="2.5" '+st+'/><rect x="'+(fx+a)+'" y="'+Y(seat)+'" width="'+(F.w-2*a)+'" height="'+(seat-3)+'" rx="2" '+st+'/>'+L(W.w/2,Y(seat),W.w/2,Y(3))}
+    else if(F.type==='console'){h+='<rect x="'+fx+'" y="'+ft2+'" width="'+F.w+'" height="'+Math.min(7,F.h*.3)+'" rx="1" '+st+'/><rect x="'+(fx+2)+'" y="'+ft2+'" width="2.5" height="'+F.h+'" '+st+'/><rect x="'+(fx+F.w-4.5)+'" y="'+ft2+'" width="2.5" height="'+F.h+'" '+st+'/>'}
+    else{const mt2=Math.min(25,F.h*.55);h+='<rect x="'+fx+'" y="'+ft2+'" width="'+F.w+'" height="'+F.h+'" rx="3" '+st+'/><rect x="'+(fx-1.5)+'" y="'+Y(mt2)+'" width="'+(F.w+3)+'" height="'+(mt2-4)+'" rx="3" fill="var(--bp)" stroke="'+WH+'" stroke-width="'+lw+'"/><rect x="'+(fx+F.w*.08)+'" y="'+Y(mt2+5)+'" width="'+F.w*.36+'" height="7" rx="3" '+st+'/><rect x="'+(fx+F.w*.56)+'" y="'+Y(mt2+5)+'" width="'+F.w*.36+'" height="7" rx="3" '+st+'/>'}}
+  const sel=Math.min(S.sel,Ly.its.length-1),bad=overlaps(Ly.its);
+  const tagged=S.mode==='salon'&&vary(S.salon.ps);
+  Ly.its.forEach((p,i)=>{const on=i===sel,nf=Math.min(fs*.95,Math.min(p.w,p.h)*.5),c=bad.has(i)?'#FF8A70':on?HL:WH,sw=on||bad.has(i)?lw*2.2:lw*1.4,rd=p.sh==='round',cx=p.x+p.w/2,cy=Y(p.y+p.h/2),u=Math.min(p.w,p.h);
+    const sh=(ins,a)=>rd?'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(p.w/2-ins)+'" ry="'+(p.h/2-ins)+'" '+a+'/>':'<rect x="'+(p.x+ins)+'" y="'+(Y(p.y+p.h)+ins)+'" width="'+(p.w-2*ins)+'" height="'+(p.h-2*ins)+'" '+a+'/>';
+    let g='';
+    if(p.ty==='object'){const d=u*.09;g+='<g transform="translate('+d+' '+d+')">'+sh(0,'fill="var(--bp)" stroke="'+c+'" stroke-width="'+lw+'"')+'</g>'}
+    g+=sh(0,'fill="var(--bp)"')+sh(0,'fill="'+(p.co==='bw'?'url(#hb)':on?'rgba(255,210,63,.16)':'rgba(255,255,255,.14)')+'" stroke="'+c+'" stroke-width="'+sw+'"');
+    if(p.fr==='ornate'){const b=Math.max(.9,u*.075);g+=sh(b,'fill="none" stroke="'+c+'" stroke-width="'+b*.62+'" stroke-linecap="round" stroke-dasharray="0 '+b*1.25+'"')+sh(b*2,'fill="var(--bp)" stroke="'+c+'" stroke-width="'+lw+'"');
+      (rd?[[cx,cy-p.h/2],[cx,cy+p.h/2],[cx-p.w/2,cy],[cx+p.w/2,cy]]:[[p.x,Y(p.y)],[p.x+p.w,Y(p.y)],[p.x,Y(p.y+p.h)],[p.x+p.w,Y(p.y+p.h)]]).forEach(q=>{g+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+b*.95+'" fill="var(--bp)" stroke="'+c+'" stroke-width="'+lw+'"/>'})}
+    else g+=sh(u*.12,'fill="none" stroke="'+c+'" stroke-width="'+lw*.6+'" opacity=".7"');
+    const lab=tagged&&tagged.includes('ty')&&u>=10?{painting:'PAINTING',photo:'PHOTO',print:'PRINT',object:'OBJECT'}[p.ty]:'';
+    h+='<g class="pc" data-i="'+i+'">'+g+T(cx,cy+nf*.36-(lab?nf*.18:0),p.n,{s:nf,c})+(lab?T(cx,cy+nf*.36+Math.min(fs*.5,u*.14)*1.05,lab,{s:Math.min(fs*.5,u*.14),c}):'')+'</g>'});
+  const p=Ly.its[sel];
+  if(p){const tf=fmt(p.ny)+' IN FROM FLOOR',room=p.y>tw(tf)+fs*.8;
+    h+='<g pointer-events="none">'+dimH(0,p.nx,Y(p.ny),fmt(p.nx)+' IN FROM LEFT',HL)+dimV(p.nx,Y(0),Y(p.ny),tf,HL,room?Y(p.y/2):null)+'<circle cx="'+p.nx+'" cy="'+Y(p.ny)+'" r="'+fs*.3+'" fill="var(--bp)" stroke="'+HL+'" stroke-width="'+lw*1.4+'"/>'+L(p.nx-fs*.5,Y(p.ny),p.nx+fs*.5,Y(p.ny),HL,lw)+L(p.nx,Y(p.ny)-fs*.5,p.nx,Y(p.ny)+fs*.5,HL,lw)+'</g>'}
+  sv.innerHTML=h;
+  /* summary, notes, table */
+  const n=Ly.its.length;
+  $('sum').innerHTML=(n>1?'Group <b>'+fmt(Ly.gw)+' × '+fmt(Ly.gh)+' in</b>':'Piece <b>'+fmt(Ly.gw)+' × '+fmt(Ly.gh)+' in</b>')+' · centre <b>'+fmt(Ly.B+Ly.gh/2)+' in</b> from the floor'+(F.type!=='none'?' · <b>'+fmt(Ly.B-F.h)+' in</b> above the '+(F.type==='bed'?'headboard':F.type):'');
+  const N=[],ref=F.type!=='none'?F.w:W.w,lo=ref*.57,hi=ref*.75,what=F.type==='none'?'this wall':'the '+(F.type==='bed'?'bed':F.type);
+  if(Ly.L<2||Ly.R>W.w-2||Ly.T>W.h-2)N.push(['warn','It runs off the wall. Make the art smaller, close the gaps, or re-centre it.']);
+  else if(Ly.B<0)N.push(['warn','It reaches the floor. Raise it or make it smaller.']);
+  if(bad.size)N.push(['warn','Pieces '+[...bad].map(i=>i+1).join(' and ')+' overlap. Drag them apart.']);
+  if(F.type!=='none'&&Ly.gw>F.w)N.push(['warn','The '+(n>1?'group':'piece')+' is wider than the '+(F.type==='bed'?'bed':F.type)+'. It usually looks best a little narrower.']);
+  else if(Ly.gw<lo)N.push(['','At '+fmt(Ly.gw)+' in wide it may look small on '+what+'. Around '+Math.round(lo)+' to '+Math.round(hi)+' in wide usually sits well.']);
+  else if(Ly.gw<=hi||F.type==='none')N.push(['','Good fit. '+(F.type==='none'?'The centre sits at eye level.':'It spans about '+Math.round(Ly.gw/F.w*100)+'% of the '+(F.type==='bed'?'bed':F.type)+'.')]);
+  if(S.mode==='salon'){const ps=S.salon.ps,ar=ps.map(q=>q.w*q.h),ratio=Math.max(...ar)/Math.min(...ar),v=vary(ps);
+    const chk=[['Size',ratio>=2],['Shape',v.includes('sh')||new Set(ps.map(q=>(q.w/q.h).toFixed(1))).size>1],['Type',v.includes('ty')],['Colour',v.includes('co')],['Frame',v.includes('fr')]];
+    N.unshift(['','<b>'+STYLE[S.salon.style][0]+'.</b> '+STYLE[S.salon.style][1]],['plain','<b>Contrast on this wall</b><span class="ck">'+chk.map(a=>'<i class="'+(a[1]?'y':'')+'">'+(a[1]?'✓ ':'– ')+a[0]+'</i>').join('')+'</span>']);
+    if(ratio<1.5)N.push(['','These are all about the same size, so they read as a set. Let the art itself carry the contrast, or add one piece about twice as big to lead.']);
+    else if(ratio<2)N.push(['','The sizes are close. One clearly larger piece, or a couple of small ones, would give the eye somewhere to start.']);
+    const miss=chk.filter(a=>!a[1]).map(a=>a[0]);
+    if(miss.includes('Shape')&&miss.includes('Frame'))N.push(['','Everything is the same shape with the same kind of frame. One round or ornate piece would break up the rectangles.']);
+    const cl=clash(Ly.its.map((q,i)=>({i,x:q.x,y:q.y,w:q.w,h:q.h})),ps,S.gap).pairs.slice(0,2);
+    cl.forEach(([a,b])=>{const A=ps[a],B=ps[b],why=A.sh==='round'&&B.sh==='round'?'both round':A.fr==='ornate'&&B.fr==='ornate'?'both ornate':'both '+(A.co==='bw'?'black-and-white ':'colour ')+{painting:'paintings',photo:'photos',print:'prints',object:'objects'}[A.ty];N.push(['','Pieces '+(a+1)+' and '+(b+1)+' sit side by side and are '+why+'. Try another layout, or drag one next to something different.'])})}
+  $('notes').innerHTML=N.map(a=>'<p class="note '+a[0]+'">'+a[1]+'</p>').join('');
+  $('tNails').innerHTML=Ly.its.map((q,i)=>'<tr data-i="'+i+'" aria-selected="'+(i===sel)+'"><td>'+q.n+'</td><td>'+fmt(q.w)+' × '+fmt(q.h)+'</td><td>'+fmt(q.nx)+' in</td><td>'+fmt(q.ny)+' in</td></tr>').join('');
+  $('ctaSize').textContent='Look for work around '+Math.round(lo)+' to '+Math.round(hi)+' in wide at nino.studio →';
+  return Ly;
+}
+function overlaps(its){const b=new Set();for(let i=0;i<its.length;i++)for(let j=i+1;j<its.length;j++){const a=its[i],c=its[j];if(a.x<c.x+c.w-.01&&a.x+a.w>c.x+.01&&a.y<c.y+c.h-.01&&a.y+a.h>c.y+.01){b.add(i);b.add(j)}}return b}
+
+/* ---------- controls ---------- */
+const get=k=>k.split('.').reduce((o,p)=>o[p],S),set=(k,v)=>{const a=k.split('.'),l=a.pop();a.reduce((o,p)=>o[p],S)[l]=v};
+const ft=v=>v%12?'':' ('+v/12+' ft)';
+function sl(k,label,min,max,step,help,f){return'<div class="sl"><label for="i_'+k+'">'+label+'</label><output data-o="'+k+'"></output><input type="range" id="i_'+k+'" data-k="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" data-f="'+(f||'')+'">'+(help?'<small>'+help+'</small>':'')+'</div>'}
+function seg(k,label,opts,help){return'<div class="opt"><span>'+label+(help?'<small>'+help+'</small>':'')+'</span><div class="seg" data-seg="'+k+'" role="group" aria-label="'+label+'">'+opts.map(o=>'<button type="button" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div></div>'}
+function renderCtl(){
+  const m=S.mode;let a='';
+  if(m==='single')a=sl('single.w','Width',4,96,.5)+sl('single.h','Height',4,96,.5);
+  if(m==='row')a=sl('row.n','How many',2,7,1,'','n')+sl('row.w','Each frame width',4,60,.5)+sl('row.h','Each frame height',4,72,.5)+sl('gap','Space between',1,8,.5,'2 to 3 in reads as one group.');
+  if(m==='grid')a=sl('grid.c','Across',2,5,1,'','n')+sl('grid.r','Down',2,4,1,'','n')+sl('grid.w','Each frame width',4,40,.5)+sl('grid.h','Each frame height',4,40,.5)+sl('gap','Space between',1,8,.5,'Keep it even all the way round.');
+  if(m==='salon'){a='<div class="opt" style="flex-direction:column;align-items:stretch;gap:6px"><span>Start with a set<small>Then change the sizes and details to match your own art.</small></span><div class="seg" role="group" aria-label="Starter set">'+[['mixed','Mixed'],['shape','Same shape'],['size','Same size']].map(o=>'<button type="button" data-set="'+o[0]+'" aria-pressed="'+(S.salon.set===o[0])+'">'+o[1]+'</button>').join('')+'</div></div>'
+    +'<div class="opt" style="flex-direction:column;align-items:stretch;gap:6px"><span>Layout idea</span><div class="seg" data-seg="salon.style" role="group" aria-label="Layout idea">'+Object.keys(STYLE).map(k=>'<button type="button" data-v="'+k+'">'+STYLE[k][0]+'</button>').join('')+'</div></div>'
+    +'<div id="plist">'+S.salon.ps.map((p,i)=>'<div class="prow"><b>'+(i+1)+'</b><input type="number" inputmode="decimal" min="3" max="96" step="0.5" value="'+p.w+'" data-p="'+i+'" data-d="w" aria-label="Piece '+(i+1)+' width"><span>×</span><input type="number" inputmode="decimal" min="3" max="96" step="0.5" value="'+p.h+'" data-p="'+i+'" data-d="h" aria-label="Piece '+(i+1)+' height"><button type="button" data-rot="'+i+'" aria-label="Turn piece '+(i+1)+'" title="Turn">⟳</button><button type="button" data-del="'+i+'" aria-label="Remove piece '+(i+1)+'" title="Remove">✕</button></div><div class="tags">'+Object.keys(TAGS).map(k=>'<button type="button" data-tag="'+i+':'+k+'" class="'+(p[k]!==TAGS[k][0]?'on':'')+'">'+tagName(p,k)+'</button>').join('')+'</div>').join('')+'</div><p class="fine" style="margin:0 0 6px">Tap a label to change it: shape, frame, kind of art, colour.</p><div class="chips" id="addChips"><span style="align-self:center;color:var(--mid);font-size:13px">Add:</span>'+PRESETS.map(p=>'<button type="button" data-add="'+p.join('x')+'">'+p[0]+' × '+p[1]+'</button>').join('')+'</div>'+sl('gap','Space between',1,6,.5,'2 to 3 in holds a salon wall together.')+'<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" type="button" id="shuffle" style="flex:1">Try another layout</button></div>'+seg('salon.drag','Dragging moves',[['one','One piece'],['all','The group']])}
+  if(m!=='salon')a+='<p class="fine" style="margin-top:4px">Drag the art on the wall to move it. It snaps to eye level and to the middle of the wall.</p>';
+  a+='<button class="btn ghost" type="button" id="recentre" style="width:100%;margin-top:10px">Centre it for me</button>';
+  $('artCtl').innerHTML=a;
+  $('wallCtl').innerHTML=sl('W.w','Wall width',36,240,1,'','ft')+sl('W.h','Ceiling height',84,144,1,'','ft')+seg('furn.type','Below the art',[['none','Nothing'],['sofa','Sofa'],['console','Table'],['bed','Bed']])+(S.furn.type!=='none'?sl('furn.w',(S.furn.type==='bed'?'Bed':S.furn.type==='sofa'?'Sofa':'Table')+' width',30,120,1)+sl('furn.h',S.furn.type==='bed'?'Headboard height':S.furn.type==='sofa'?'Sofa back height':'Table height',14,60,1):'');
+  $('hangCtl').innerHTML=(S.furn.type==='none'?sl('eye','Eye level',52,64,.5,'The middle of the art sits here. Galleries hang at 60 in. Go a little lower, around 57 in, for low ceilings or rooms where people mostly sit.'):sl('clear','Gap above the '+(S.furn.type==='bed'?'headboard':S.furn.type==='sofa'?'sofa':'table'),4,14,.5,'6 to 10 in ties the art to the furniture.'))+sl('drop','Wire drop',0,10,.25,'How far below the top of the frame the nail sits when the wire is pulled tight. A sawtooth hanger is about ½ in.');
+  sync();
+}
+function sync(){
+  document.querySelectorAll('input[data-k]').forEach(i=>{const v=get(i.dataset.k);i.value=v;const o=document.querySelector('output[data-o="'+i.dataset.k+'"]');if(o)o.textContent=i.dataset.f==='n'?v:fmt(v)+' in'+(i.dataset.f==='ft'?ft(v):'')});
+  document.querySelectorAll('[data-seg]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(get(s.dataset.seg))))));
+  $('modeSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.mode)));
+}
+function update(){$('contrastSec').hidden=S.mode!=='salon';sync();draw();save()}
+document.querySelector('.rail').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.k){set(t.dataset.k,+t.value);if(t.dataset.k==='gap'&&S.mode==='salon'&&!S.salon.custom)arrange();update()}
+  else if(t.dataset.p){const v=+t.value;if(v>=3&&v<=96){S.salon.ps[+t.dataset.p][t.dataset.d]=v;arrange();sync();draw();save()}}});
+document.querySelector('.rail').addEventListener('click',e=>{const b=e.target.closest('button'),tr=e.target.closest('tr[data-i]');
+  if(tr){S.sel=+tr.dataset.i;update();return}
+  if(!b)return;
+  const sg=b.closest('[data-seg]');
+  if(sg){const k=sg.dataset.seg;set(k,b.dataset.v);if(k==='salon.style')arrange();if(k==='furn.type'){const d=FURN[b.dataset.v];if(d){S.furn.w=d.w;S.furn.h=d.h}S.off[S.mode]={x:0,y:0};if(S.mode==='salon'&&!S.salon.custom)arrange()}renderCtl();update();return}
+  if(b.dataset.set){S.salon.set=b.dataset.set;S.salon.ps=SETS[b.dataset.set]();S.salon.seed=0;S.sel=0;arrange();renderCtl();update();return}
+  if(b.dataset.tag){const[i,k]=b.dataset.tag.split(':'),p=S.salon.ps[+i],o=TAGS[k];p[k]=o[(o.indexOf(p[k])+1)%o.length];if(!S.salon.custom)arrange();renderCtl();update();return}
+  if(b.dataset.add){if(S.salon.ps.length>=12){toast('Twelve pieces is the most this planner lays out.');return}const[w,h]=b.dataset.add.split('x').map(Number);S.salon.ps.push(P(w,h));arrange();renderCtl();update()}
+  else if(b.dataset.del!==undefined){if(S.salon.ps.length<=2){toast('A salon wall needs at least two pieces.');return}S.salon.ps.splice(+b.dataset.del,1);S.sel=0;arrange();renderCtl();update()}
+  else if(b.dataset.rot!==undefined){const p=S.salon.ps[+b.dataset.rot];[p.w,p.h]=[p.h,p.w];arrange();renderCtl();update()}
+  else if(b.id==='shuffle'){const sig=()=>S.salon.ps.map(p=>p.x+','+p.y).join(';'),was=sig();for(let t=0;t<14;t++){S.salon.seed=(S.salon.seed||0)+1;arrange();if(sig()!==was)break}update()}
+  else if(b.id==='recentre'){S.off[S.mode]={x:0,y:0};update()}});
+$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.v;S.sel=0;renderCtl();update()});
+
+/* ---------- dragging on the wall ---------- */
+const sv=$('wall');
+function pt(e){const m=sv.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return{x:p.x,y:S.W.h-p.y}}
+sv.addEventListener('pointerdown',e=>{const g=e.target.closest('.pc');if(!g)return;const i=+g.dataset.i;S.sel=i;
+  const one=S.mode==='salon'&&S.salon.drag==='one',Ly=layout();
+  DRAG={i,s:pt(e),one,off:Object.assign({},S.off[S.mode]),p:one?{x:S.salon.ps[i].x,y:S.salon.ps[i].y}:null,origin:one?Ly.origin:null,id:e.pointerId};
+  try{sv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();draw()});
+sv.addEventListener('pointermove',e=>{if(!DRAG||e.pointerId!==DRAG.id)return;const c=pt(e),dx=snap(c.x-DRAG.s.x),dy=snap(c.y-DRAG.s.y),TH=2,mid=S.W.w/2;
+  if(DRAG.one){const p=S.salon.ps[DRAG.i],o=DRAG.origin;let x=DRAG.p.x+dx,y=DRAG.p.y+dy;
+    DRAG.sy=Math.abs(o.y+y+p.h/2-S.eye)<TH;if(DRAG.sy)y=S.eye-p.h/2-o.y;
+    DRAG.sx=Math.abs(o.x+x+p.w/2-mid)<TH;if(DRAG.sx)x=mid-p.w/2-o.x;
+    p.x=x;p.y=y}
+  else{const r=rel(),gh=Math.max(...r.map(q=>q.y+q.h))-Math.min(...r.map(q=>q.y)),gw=Math.max(...r.map(q=>q.x+q.w))-Math.min(...r.map(q=>q.x)),bs=base(gw,gh);let fx=DRAG.off.x+dx,fy=DRAG.off.y+dy;
+    DRAG.sx=Math.abs(fx)<TH;if(DRAG.sx)fx=0;
+    DRAG.sy=Math.abs(bs.y+fy+gh/2-S.eye)<TH;if(DRAG.sy)fy=S.eye-gh/2-bs.y;
+    S.off[S.mode]={x:fx,y:fy}}
+  draw()});
+function endDrag(e){if(!DRAG||e.pointerId!==DRAG.id)return;
+  if(DRAG.one){const ps=S.salon.ps,mx=Math.min(...ps.map(p=>p.x)),my=Math.min(...ps.map(p=>p.y)),o=DRAG.origin;
+    ps.forEach(p=>{p.x-=mx;p.y-=my});const gw=Math.max(...ps.map(p=>p.x+p.w)),gh=Math.max(...ps.map(p=>p.y+p.h)),b=base(gw,gh);
+    S.off.salon={x:o.x+mx-b.x,y:o.y+my-b.y};S.salon.custom=1}
+  DRAG=null;update()}
+sv.addEventListener('pointerup',endDrag);sv.addEventListener('pointercancel',endDrag);
+
+/* ---------- PDF ---------- */
+function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,5200)}
+const MODE={single:'One piece',row:'A row',grid:'A grid',salon:'Salon wall'};
+function buildPDF(){
+  const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),Ly=layout(),W=S.W,F=S.furn,PW=612;
+  const ACC=[29,79,145],INK=[27,26,23],MID=[106,101,92],RULE=[205,200,188];
+  const tx=(x,y,t,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||10);doc.setTextColor(...(o.c||INK));doc.text(Array.isArray(t)?t:String(t),x,y,{align:o.a||'left',maxWidth:o.w})};
+  doc.setFillColor(...ACC);doc.rect(0,0,PW,8,'F');
+  tx(48,52,'HANGING GUIDE',{b:1,s:24});tx(48,70,MODE[S.mode]+'  /  '+Ly.its.length+(Ly.its.length>1?' pieces':' piece')+'  /  wall '+fmtA(W.w)+' x '+fmtA(W.h)+' in',{s:10,c:MID});
+  tx(PW-48,52,'ON THE WALL',{b:1,s:10,a:'right',c:ACC});tx(PW-48,66,'tools.nino.studio',{s:9,a:'right',c:MID});
+  /* wall, to scale */
+  const bx=48,by=92,bw=516,bh=290,s=Math.min(bw/W.w,(bh-14)/W.h),ox=bx+(bw-W.w*s)/2,oy=by+(bh-14-W.h*s)/2,X=x=>ox+x*s,Y=y=>oy+(W.h-y)*s;
+  doc.setDrawColor(...RULE);doc.setFillColor(244,247,252);doc.setLineWidth(.8);doc.rect(X(0),Y(W.h),W.w*s,W.h*s,'FD');
+  doc.setDrawColor(...INK);doc.setLineWidth(1.2);doc.line(X(0)-10,Y(0),X(W.w)+10,Y(0));
+  if(F.type!=='none'){doc.setFillColor(225,233,245);doc.setDrawColor(...MID);doc.setLineWidth(.6);doc.roundedRect(X((W.w-F.w)/2),Y(F.h),F.w*s,F.h*s,3,3,'FD');tx(X(W.w/2),Y(F.h/2)+3,(F.type==='bed'?'bed':F.type==='sofa'?'sofa':'table')+'  '+fmtA(F.w)+' wide, '+fmtA(F.h)+' high',{s:8,c:MID,a:'center'})}
+  else{doc.setDrawColor(...MID);doc.setLineWidth(.4);doc.setLineDashPattern([3,3],0);doc.line(X(0),Y(S.eye),X(W.w),Y(S.eye));doc.setLineDashPattern([],0);tx(X(W.w)-4,Y(S.eye)-3,'eye level '+fmtA(S.eye),{s:7,c:MID,a:'right'})}
+  Ly.its.forEach(p=>{doc.setFillColor(255,255,255);doc.setDrawColor(...ACC);doc.setLineWidth(.9);const rd=p.sh==='round',pcx=X(p.x+p.w/2),pcy=Y(p.y+p.h/2),sh=k=>rd?doc.ellipse(pcx,pcy,p.w*s/2-k,p.h*s/2-k,k?'S':'FD'):doc.rect(X(p.x)+k,Y(p.y+p.h)+k,p.w*s-2*k,p.h*s-2*k,k?'S':'FD');sh(0);if(p.fr==='ornate'){doc.setLineWidth(.5);sh(1.8);sh(3.4)}
+    tx(X(p.x+p.w/2),Y(p.y+p.h/2)+4,p.n,{b:1,s:Math.max(7,Math.min(13,Math.min(p.w,p.h)*s*.5)),a:'center',c:MID});doc.setFillColor(...ACC);doc.circle(X(p.nx),Y(p.ny),2,'F')});
+  tx(X(0),Y(0)+12,'floor',{s:7,c:MID});tx(X(0)-3,Y(W.h)-4,'left wall edge',{s:7,c:MID});
+  /* nail table */
+  let y=by+bh+22;tx(48,y,'WHERE THE NAILS GO',{b:1,s:11,c:ACC});tx(PW-48,y,'Measured to the nail or hook. Wire drop set to '+fmtA(S.drop)+' in.',{s:8.5,c:MID,a:'right'});y+=16;
+  const two=Ly.its.length>7,colW=two?250:516,cols=[0,34,112,190].map(v=>v*(two?1:1.9));
+  const head=x=>{['No.','Frame (in)','From left wall','From floor'].forEach((t,i)=>tx(x+cols[i],y,t,{s:8,c:MID}));doc.setDrawColor(...RULE);doc.setLineWidth(.6);doc.line(x,y+5,x+colW,y+5)};
+  head(48);if(two)head(48+266);y+=19;
+  const half=two?Math.ceil(Ly.its.length/2):Ly.its.length;
+  Ly.its.forEach((p,i)=>{const x=48+(i>=half?266:0),yy=y+(i>=half?i-half:i)*17;tx(x+cols[0],yy,p.n,{b:1,s:10,c:ACC});tx(x+cols[1],yy,fmtA(p.w)+' x '+fmtA(p.h)+(p.sh==='round'?(p.w===p.h?' circle':' oval'):'')+(p.fr==='ornate'?' *':''),{s:10});tx(x+cols[2],yy,fmtA(p.nx)+' in',{b:1,s:10});tx(x+cols[3],yy,fmtA(p.ny)+' in',{b:1,s:10})});
+  y+=half*17+12;doc.setDrawColor(...RULE);doc.line(48,y-8,564,y-8);
+  tx(48,y+6,(Ly.its.length>1?'Group ':'Piece ')+fmtA(Ly.gw)+' x '+fmtA(Ly.gh)+' in.  Centre '+fmtA(Ly.B+Ly.gh/2)+' in from the floor.'+(F.type!=='none'?'  Bottom edge '+fmtA(Ly.B-F.h)+' in above the '+(F.type==='bed'?'headboard':F.type==='sofa'?'sofa':'table')+'.':'')+(Ly.its.length>1?'  '+fmtA(S.gap)+' in between frames.':''),{s:9,c:MID,w:516});
+  if(S.mode==='salon'){y+=26;const t1=doc.splitTextToSize(STYLE[S.salon.style][0]+' layout. '+STYLE[S.salon.style][1]+(Ly.its.some(p=>p.fr==='ornate')?'  * ornate frame.':''),516);tx(48,y,t1,{s:9,c:MID});y+=t1.length*11+3;const t2=doc.splitTextToSize('Finding contrast: let neighbours differ. Mix sizes (one large piece to lead, a few medium, a few small), shapes (round next to square), kinds of art (photo next to painting, flat next to 3D), colour next to black and white, and simple frames next to ornate.',516);tx(48,y,t2,{s:9,c:MID});y+=t2.length*11-22}
+  y+=34;tx(48,y,'HOW TO HANG IT',{b:1,s:11,c:ACC});y+=17;
+  ['Measure from the left edge of the wall and up from the floor. Mark a small pencil cross.','Check each frame: pull its wire tight toward the top and measure down from the top of the frame. If it is not '+fmtA(S.drop)+' in, move the nail by the difference.','For a group, cut paper to each frame size, tape the papers to the wall first, then nail through the paper.','Use a hook rated for the weight. Heavy pieces go into a stud or a wall anchor.','Hang, level, then step back and look.'].forEach((t,i)=>{tx(48,y,i+1+'.',{b:1,s:10,c:ACC});const ls=doc.splitTextToSize(t,490);tx(66,y,ls,{s:10});y+=ls.length*12.5+4});
+  tx(48,760,'A planning guide. Measure your own wall and frames before you make holes, and use hardware rated for the weight.',{s:8,c:MID});
+  return doc;
+}
+let DL;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>DL=d,()=>DL=null)}catch(e){}
+async function exportPDF(){
+  if(!window.jspdf){toast('The PDF library did not load. Reload the page and try again.');return}
+  const btns=[$('exportTop'),$('exportBottom')];btns.forEach(b=>{b.disabled=true;b.dataset.t=b.dataset.t||b.textContent;b.textContent='Building PDF…'});
+  try{const doc=buildPDF(),name='On the Wall hanging guide '+MODE[S.mode].toLowerCase()+'.pdf',blob=doc.output('blob');
+    if(DL){try{await DL.save({filename:name,data:blob});toast('Guide saved.')}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':e&&e.code==='host_unavailable'?'This app cannot save files. Open the page in a browser to download the guide.':'The guide could not be saved here. Open the page in claude.ai and try again.')}}
+    else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+    else toast('Downloads are not ready in this view yet. Wait a moment and press Export again, or open the page in claude.ai.');
+  }catch(e){toast('The guide could not be built. Reload the page and try again.');console.error(e)}
+  btns.forEach(b=>{b.disabled=false;b.textContent=b.dataset.t});
+}
+$('exportTop').addEventListener('click',exportPDF);$('exportBottom').addEventListener('click',exportPDF);
+
+if(!S.salon.custom)arrange();
+renderCtl();update();
+</script>
+<script src="../assets/signup.js" defer></script>
+</body>
+</html>

@@ -5,6 +5,7 @@ Pages
   /income-map/   Income map
   /fairprice/    FairPrice
   /nudge/        The Nudge (the tree is saved in the visitor's own browser)
+  /on-the-wall/     On the Wall: art hanging planner for collectors (single, row, grid, salon wall; nail positions; PDF guide; loads jsPDF from cdnjs).
   /block-and-roll/  Block & Roll: studio furniture planner (wall storage, work table, supply cart; 3D, PDF export; loads three.js and jsPDF from cdnjs).
                    Each piece has its own link: #wall-storage, #work-table, #supply-cart
   /canvas-wall/  Old address; forwards to /block-and-roll/#wall-storage
