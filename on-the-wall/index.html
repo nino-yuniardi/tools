@@ -131,7 +131,7 @@ ol.how{margin:0;padding-left:20px}ol.how li{margin:6px 0}
         <li>Use a hook rated for the weight. Heavy pieces go into a stud or a wall anchor.</li>
         <li>Hang, level, then step back and look.</li>
       </ol>
-      <a class="cta" id="cta" href="https://nino.studio" target="_blank" rel="noopener"><b>Still need art for this wall?</b><span id="ctaSize"></span></a>
+      <a class="cta" id="cta" href="https://nino.studio/collections/originals" target="_blank" rel="noopener"><b>Still need art for this wall?</b><span id="ctaSize"></span></a>
     </section>
     <button class="btn big" id="exportBottom" type="button" style="margin-top:16px">Export guide PDF</button>
     <div data-ns-signup data-tool="on-the-wall" data-default="collecting" data-btn-bg="#1D4F91" data-btn-fg="#FFFFFF"></div>
@@ -309,7 +309,7 @@ function draw(){
     cl.forEach(([a,b])=>{const A=ps[a],B=ps[b],why=A.sh==='round'&&B.sh==='round'?'both round':A.fr==='ornate'&&B.fr==='ornate'?'both ornate':'both '+(A.co==='bw'?'black-and-white ':'colour ')+{painting:'paintings',photo:'photos',print:'prints',object:'objects'}[A.ty];N.push(['','Pieces '+(a+1)+' and '+(b+1)+' sit side by side and are '+why+'. Try another layout, or drag one next to something different.'])})}
   $('notes').innerHTML=N.map(a=>'<p class="note '+a[0]+'">'+a[1]+'</p>').join('');
   $('tNails').innerHTML=Ly.its.map((q,i)=>'<tr data-i="'+i+'" aria-selected="'+(i===sel)+'"><td>'+q.n+'</td><td>'+fmt(q.w)+' × '+fmt(q.h)+'</td><td>'+fmt(q.nx)+' in</td><td>'+fmt(q.ny)+' in</td></tr>').join('');
-  $('ctaSize').textContent='Look for work around '+Math.round(lo)+' to '+Math.round(hi)+' in wide at nino.studio →';
+  $('ctaSize').textContent='Look for originals around '+Math.round(lo)+' to '+Math.round(hi)+' in wide at nino.studio →';
   return Ly;
 }
 function overlaps(its){const b=new Set();for(let i=0;i<its.length;i++)for(let j=i+1;j<its.length;j++){const a=its[i],c=its[j];if(a.x<c.x+c.w-.01&&a.x+a.w>c.x+.01&&a.y<c.y+c.h-.01&&a.y+a.h>c.y+.01){b.add(i);b.add(j)}}return b}
